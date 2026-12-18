@@ -11,7 +11,6 @@ import ResearchShow from "@/assets/Research FAbricshow.jpg";
 import ConsultingVideo from "@/assets/videos/DIGITALFABRIC_CONSULTING.mp4";
 import ImagenieVideo from "@/assets/videos/Imagenie_video.mp4";
 import ProsightVideo from "@/assets/videos/Prosight_video.mp4";
-import DF_Video from "@/assets/videos/DF_video.mp4";
 import ResearchVideo from "@/assets/videos/Researchfabric.mp4";
 
 import DigitalFabricLogo from "@/assets/Digital_Fabric_logo-removebg.png";
@@ -32,7 +31,7 @@ const showcaseBrands = [
     panelText: "#f7f6f2",
     progressColor: "#4cc9ff",
     media: DigitalFabricShow,
-    videoSrc: DF_Video,
+    vimeoSrc: "https://player.vimeo.com/video/1256469005?autoplay=1&muted=1&loop=1&autopause=0&player_id=0&app_id=58479",
     logoVariant: "framework",
    logoImage: DigitalFabricLogo,
     logoAlt: "DigitalFabric logo",
@@ -52,6 +51,7 @@ const showcaseBrands = [
     progressColor: "#4cc9ff",
     media: ImagenieShow,
     videoSrc: ImagenieVideo,
+    vimeoSrc: null,
     logoVariant: "imagenie",
     logoImage: ImagenieLogo,
     logoAlt: "Imagenie logo",
@@ -71,6 +71,7 @@ const showcaseBrands = [
     progressColor: "#4cc9ff",
     media: ProsightShow,
     videoSrc: ProsightVideo,
+    vimeoSrc: null,
     logoVariant: "prosight",
     logoImage: ProsightLogo,
     logoAlt: "Prosight logo",
@@ -90,6 +91,7 @@ const showcaseBrands = [
   progressColor: "#4cc9ff",
   media: ConsultingShow,
   videoSrc: ConsultingVideo,
+  vimeoSrc: null,
   logoVariant: "consulting",
   logoImage: DigitalFabricWhite,
   logoAlt: "DigitalFabric Consulting logo",
@@ -109,6 +111,7 @@ const showcaseBrands = [
     progressColor: "#4cc9ff",
     media: ResearchShow,
     videoSrc: ResearchVideo,
+    vimeoSrc: null,
     logoVariant: "research",
     logoImage: ResearchFabricLogo,
     logoAlt: "Research Fabric logo",
@@ -403,7 +406,20 @@ export default function VideoSection() {
             <div className="absolute inset-0 bg-black/30" />
           </div>
 
-          {/* Foreground Video */}
+          {/* DIGITALFABRIC TI Framework: Vimeo-hosted video */}
+          {active.vimeoSrc ? (
+            <iframe
+              key={active.vimeoSrc}
+              src={active.vimeoSrc}
+              title="DF_video - DIGITALFABRIC TI Framework"
+              className="absolute inset-0 z-10 h-full w-full border-0"
+              allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          ) : null}
+
+          {/* Foreground MP4 videos for the remaining brands */}
           {active.videoSrc ? (
             <video
               ref={videoRef}
