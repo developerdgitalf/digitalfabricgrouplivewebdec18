@@ -1,5 +1,4 @@
-import { useState, useRef, useEffect, type CSSProperties } from "react";
-import { createPortal } from "react-dom";
+import { useState, type CSSProperties } from "react";
 
 // â”€â”€â”€ ASSETS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 import DigitalFabricShow from "@/assets/digital Fabric.jpeg";
@@ -8,10 +7,6 @@ import ProsightShow from "@/assets/Prosightshow.jpg";
 import ConsultingShow from "@/assets/Digital Fabric Consulting.jpg";
 import ResearchShow from "@/assets/Research FAbricshow.jpg";
 
-import ConsultingVideo from "@/assets/videos/DIGITALFABRIC_CONSULTING.mp4";
-import ImagenieVideo from "@/assets/videos/Imagenie_video.mp4";
-import ProsightVideo from "@/assets/videos/Prosight_video.mp4";
-import ResearchVideo from "@/assets/videos/Researchfabric.mp4";
 
 import DigitalFabricLogo from "@/assets/Digital_Fabric_logo-removebg.png";
 import ImagenieLogo from "@/assets/Imageine logo.png";
@@ -31,7 +26,7 @@ const showcaseBrands = [
     panelText: "#f7f6f2",
     progressColor: "#4cc9ff",
     media: DigitalFabricShow,
-    vimeoSrc: "https://player.vimeo.com/video/1256469005?autoplay=1&muted=1&loop=1&autopause=0&player_id=0&app_id=58479",
+    vimeoSrc: "https://player.vimeo.com/video/1256469005?background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     logoVariant: "framework",
    logoImage: DigitalFabricLogo,
     logoAlt: "DigitalFabric logo",
@@ -50,8 +45,7 @@ const showcaseBrands = [
     panelText: "#000000",
     progressColor: "#4cc9ff",
     media: ImagenieShow,
-    videoSrc: ImagenieVideo,
-    vimeoSrc: null,
+    vimeoSrc: "https://player.vimeo.com/video/1256514950?h=6d4c12c87c&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     logoVariant: "imagenie",
     logoImage: ImagenieLogo,
     logoAlt: "Imagenie logo",
@@ -70,8 +64,7 @@ const showcaseBrands = [
     panelText: "#000000",
     progressColor: "#4cc9ff",
     media: ProsightShow,
-    videoSrc: ProsightVideo,
-    vimeoSrc: null,
+    vimeoSrc: "https://player.vimeo.com/video/1256514949?h=7feb97c210&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     logoVariant: "prosight",
     logoImage: ProsightLogo,
     logoAlt: "Prosight logo",
@@ -90,8 +83,7 @@ const showcaseBrands = [
   panelText: "#ffffff",
   progressColor: "#4cc9ff",
   media: ConsultingShow,
-  videoSrc: ConsultingVideo,
-  vimeoSrc: null,
+  vimeoSrc: "https://player.vimeo.com/video/1256514947?h=2f2c4a814d&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
   logoVariant: "consulting",
   logoImage: DigitalFabricWhite,
   logoAlt: "DigitalFabric Consulting logo",
@@ -110,8 +102,7 @@ const showcaseBrands = [
     panelText: "#000000",
     progressColor: "#4cc9ff",
     media: ResearchShow,
-    videoSrc: ResearchVideo,
-    vimeoSrc: null,
+    vimeoSrc: "https://player.vimeo.com/video/1256515078?h=eb12ec9dd7&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     logoVariant: "research",
     logoImage: ResearchFabricLogo,
     logoAlt: "Research Fabric logo",
@@ -128,105 +119,6 @@ const MOBILE_VIDEO_H = "320px";
 export default function VideoSection() {
   const [activeKey, setActiveKey] = useState(showcaseBrands[0].key);
   const active = showcaseBrands.find((b) => b.key === activeKey) ?? showcaseBrands[0];
-
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const fullscreenVideoRef = useRef<HTMLVideoElement>(null);
-  const [isVideoLoading, setIsVideoLoading] = useState(true);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [isMuted, setIsMuted] = useState(true);
-  const [showControls, setShowControls] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
-
-  // Use the fullscreen player when it is open; otherwise use the inline player.
-  const getActiveVideo = () =>
-    (isExpanded ? fullscreenVideoRef.current : videoRef.current) ?? videoRef.current ?? fullscreenVideoRef.current;
-
-  // Reset playback only when the selected brand changes. Do not depend on
-  // isPlaying: doing so previously restarted the video on every play/pause click.
-  useEffect(() => {
-    setCurrentTime(0);
-    setDuration(0);
-    setIsPlaying(true);
-    setIsVideoLoading(true);
-    setShowControls(true);
-
-    const timer = window.setTimeout(() => setShowControls(false), 2500);
-    return () => window.clearTimeout(timer);
-  }, [activeKey]);
-
-  // When opening fullscreen, continue from the inline player's current position.
-  useEffect(() => {
-    if (!isExpanded) return;
-    const fullscreenVideo = fullscreenVideoRef.current;
-    if (!fullscreenVideo) return;
-
-    fullscreenVideo.currentTime = currentTime;
-    fullscreenVideo.muted = isMuted;
-    if (isPlaying) {
-      fullscreenVideo.play().catch((error) => {
-        console.warn("Fullscreen video playback was blocked:", error);
-        setIsPlaying(false);
-      });
-    }
-  }, [isExpanded]);
-
-  const togglePlay = async () => {
-    const video = getActiveVideo();
-    if (!video) return;
-
-    if (video.paused) {
-      try {
-        await video.play();
-        setIsPlaying(true);
-      } catch (error) {
-        console.error("Video playback failed:", error);
-        setIsPlaying(false);
-      }
-    } else {
-      video.pause();
-      setIsPlaying(false);
-    }
-  };
-
-  const toggleMute = () => {
-    const video = getActiveVideo();
-    const nextMuted = !isMuted;
-    if (video) video.muted = nextMuted;
-    setIsMuted(nextMuted);
-  };
-
-  const skip = (seconds: number) => {
-    const video = getActiveVideo();
-    if (!video || !Number.isFinite(video.duration)) return;
-    video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + seconds));
-  };
-
-  const handleTimeUpdate = (event?: React.SyntheticEvent<HTMLVideoElement>) => {
-    const video = event?.currentTarget ?? getActiveVideo();
-    if (video) setCurrentTime(video.currentTime);
-  };
-
-  const handleLoadedMetadata = (event?: React.SyntheticEvent<HTMLVideoElement>) => {
-    const video = event?.currentTarget ?? getActiveVideo();
-    if (video && Number.isFinite(video.duration)) setDuration(video.duration);
-  };
-
-  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const time = Number(e.target.value);
-    const video = getActiveVideo();
-    if (video) {
-      video.currentTime = time;
-      setCurrentTime(time);
-    }
-  };
-
-  const formatTime = (time: number) => {
-    const minutes = Math.floor(time / 60);
-    const seconds = Math.floor(time % 60);
-    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-  };
 
   const handleInstantRedirect = (e: React.MouseEvent, url: string) => {
     e.stopPropagation();
@@ -379,23 +271,17 @@ export default function VideoSection() {
           </div>
         </div>
 
-        {/* RIGHT â€” media / video */}
-        {/* Mobile: fixed 320px so video is always visible.
-            Desktop (lg+): matches PANEL_HEIGHT for 50/50 layout. */}
+        {/* RIGHT — Vimeo video */}
         <div
           key={active.key}
-          aria-label={`${active.brandTitle} featured media`}
-          className="relative overflow-hidden bg-black group/video lg:aspect-square"
-          onMouseEnter={() => setShowControls(true)}
-          onMouseMove={() => setShowControls(true)}
-          onMouseLeave={() => setShowControls(false)}
+          aria-label={`${active.brandTitle} featured video`}
+          className="relative overflow-hidden bg-black lg:aspect-square"
           style={{
             backgroundColor: "#000",
             minHeight: MOBILE_VIDEO_H,
           }}
         >
-          {/* Use the existing poster image for the blurred background.
-              This avoids downloading and decoding the same MP4 twice. */}
+          {/* Blurred poster background while Vimeo loads */}
           <div className="absolute inset-0 z-0 pointer-events-none">
             <img
               src={active.media}
@@ -406,179 +292,16 @@ export default function VideoSection() {
             <div className="absolute inset-0 bg-black/30" />
           </div>
 
-          {/* DIGITALFABRIC TI Framework: Vimeo-hosted video */}
-          {active.vimeoSrc ? (
-            <iframe
-              key={active.vimeoSrc}
-              src={active.vimeoSrc}
-              title="DF_video - DIGITALFABRIC TI Framework"
-              className="absolute inset-0 z-10 h-full w-full border-0"
-              allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-            />
-          ) : null}
-
-          {/* Foreground MP4 videos for the remaining brands */}
-          {active.videoSrc ? (
-            <video
-              ref={videoRef}
-              key={active.videoSrc}
-              className="absolute inset-0 h-full w-full object-contain z-10 drop-shadow-[0_0_40px_rgba(0,0,0,0.6)] border-none outline-none"
-              src={active.videoSrc}
-              poster={active.media}
-              autoPlay
-              muted={isMuted}
-              loop
-              playsInline
-              preload="auto"
-              disablePictureInPicture
-              controlsList="nodownload nofullscreen noremoteplayback"
-              onLoadStart={() => setIsVideoLoading(true)}
-              onWaiting={() => setIsVideoLoading(true)}
-              onCanPlay={(event) => {
-                setIsVideoLoading(false);
-                event.currentTarget.play().catch((error) => {
-                  console.warn("Inline video autoplay was blocked:", error);
-                  setIsPlaying(false);
-                });
-              }}
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-              onError={(event) => {
-                setIsVideoLoading(false);
-                console.error("Video failed to load:", active.videoSrc, event.currentTarget.error);
-              }}
-              onTimeUpdate={handleTimeUpdate}
-              onLoadedMetadata={handleLoadedMetadata}
-            />
-          ) : null}
-
-          {active.videoSrc && isVideoLoading && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/25 pointer-events-none">
-              <div className="flex flex-col items-center gap-3 text-white">
-                <span className="h-9 w-9 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                <span className="text-xs tracking-wide">Loading video…</span>
-              </div>
-            </div>
-          )}
-
-          {/* Scrim */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 transition-opacity duration-300 pointer-events-none"
-            style={{
-              background:
-                "linear-gradient(180deg,rgba(5,18,29,0.02),rgba(5,18,29,0.22))",
-              opacity: showControls ? 0.8 : 0.4,
-            }}
+          {/* Vimeo background player — all five brands use Vimeo */}
+          <iframe
+            key={active.vimeoSrc}
+            src={active.vimeoSrc}
+            title={`${active.brandTitle} video`}
+            className="absolute inset-0 z-10 h-full w-full border-0"
+            allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
           />
-
-          {/* CUSTOM CONTROLS OVERLAY */}
-          {active.videoSrc && (
-            <div
-              className={`absolute inset-0 flex flex-col justify-between p-4 sm:p-6 transition-opacity duration-300 z-30 group-hover/video:opacity-100 ${showControls ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
-              style={{ background: "rgba(0,0,0,0.45)" }}
-            >
-              <div />
-
-              {/* CENTER CONTROLS â€” smaller on mobile */}
-              <div className="flex items-center justify-center gap-6 sm:gap-12">
-                <button
-                  onClick={() => skip(-10)}
-                  className="text-black/80 hover:text-black transition-all transform hover:scale-110"
-                  aria-label="Rewind 10 seconds"
-                >
-                  <svg viewBox="0 0 24 24" className="w-6 h-6 sm:w-8 sm:h-8 fill-current">
-                    <path d="M12.5 5.2a.5.5 0 0 0-.8 0l-6 5.5a.5.5 0 0 0 0 .7l6 5.5a.5.5 0 0 0 .8-.4v-4.3l5.2 4.7a.5.5 0 0 0 .8-.4V6.7a.5.5 0 0 0-.8-.4l-5.2 4.7V5.2z" />
-                  </svg>
-                </button>
-
-                <button
-                  onClick={togglePlay}
-                  className="w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center rounded-full bg-white/20 backdrop-blur-md border-0 text-white hover:bg-white/30 transition-all transform hover:scale-105"
-                  aria-label={isPlaying ? "Pause" : "Play"}
-                >
-                  {isPlaying ? (
-                    <svg viewBox="0 0 24 24" className="w-7 h-7 sm:w-10 sm:h-10 fill-current">
-                      <rect x="6" y="4" width="4" height="16" />
-                      <rect x="14" y="4" width="4" height="16" />
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 24 24" className="w-7 h-7 sm:w-10 sm:h-10 fill-current translate-x-1">
-                      <path d="M8 5v14l11-7z" />
-                    </svg>
-                  )}
-                </button>
-
-                <button
-                  onClick={() => skip(10)}
-                  className="text-white/80 hover:text-white transition-all transform hover:scale-110"
-                  aria-label="Forward 10 seconds"
-                >
-                  <svg viewBox="0 0 24 24" className="w-6 h-6 sm:w-8 sm:h-8 fill-current">
-                    <path d="M11.5 5.2a.5.5 0 0 1 .8 0l6 5.5a.5.5 0 0 1 0 .7l-6 5.5a.5.5 0 0 1-.8-.4v-4.3l-5.2 4.7a.5.5 0 0 1-.8-.4V6.7a.5.5 0 0 1 .8-.4l5.2 4.7V5.2z" />
-                  </svg>
-                </button>
-              </div>
-
-              {/* BOTTOM CONTROLS */}
-              <div className="flex flex-col gap-2 sm:gap-4">
-                <div className="flex items-center gap-2 sm:gap-4 text-xs font-medium tracking-tight text-white/90">
-                  <span>{formatTime(currentTime)}</span>
-                  <div className="relative flex-1 h-1.5 group/progress">
-                    <input
-                      type="range"
-                      min="0"
-                      max={duration}
-                      value={currentTime}
-                      onChange={handleSeek}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                    />
-                    <div className="absolute inset-0 bg-white/20 rounded-full" />
-                    <div
-                      className="absolute inset-y-0 left-0 bg-white rounded-full transition-all duration-100"
-                      style={{ width: `${duration ? (currentTime / duration) * 100 : 0}%` }}
-                    />
-                    <div
-                      className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-lg transition-all duration-100 scale-0 group-hover/progress:scale-100"
-                      style={{ left: `${duration ? (currentTime / duration) * 100 : 0}%` }}
-                    />
-                  </div>
-                  <span>{formatTime(duration)}</span>
-
-                  <div className="flex items-center gap-3 ml-2 sm:ml-4">
-                    <button
-                      onClick={toggleMute}
-                      className="hover:text-white transition-colors"
-                      aria-label={isMuted ? "Unmute" : "Mute"}
-                    >
-                      {isMuted ? (
-                        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-                          <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zM3 9v6h4l5 5V4L7 9H3z" />
-                          <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" strokeWidth="2" />
-                        </svg>
-                      ) : (
-                        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-                          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
-                        </svg>
-                      )}
-                    </button>
-
-                    <button
-                      onClick={() => setIsExpanded(true)}
-                      className="hover:text-white transition-colors"
-                      aria-label="Expand video fullscreen"
-                    >
-                      <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-                        <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
@@ -703,115 +426,6 @@ export default function VideoSection() {
           </div>
         ))}
       </div>
-      {/* â• â•  FULLSCREEN VIDEO PORTAL â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â•  
-          Renders outside the section entirely (via portal to document.body)
-          so it is never clipped by the sticky header or section overflow.
-          Press Escape or click the âœ• / collapse button to close.
-      â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â•  */}
-      {isExpanded && active.videoSrc && createPortal(
-        <div
-          className="fixed inset-0 z-[9999] bg-black flex items-center justify-center"
-          style={{ top: 0, left: 0, width: "100vw", height: "100vh" }}
-          onKeyDown={(e) => { if (e.key === "Escape") setIsExpanded(false); }}
-          tabIndex={-1}
-          ref={(el) => el?.focus()}
-        >
-          {/* The video â€” fills entire viewport */}
-          <video
-            ref={fullscreenVideoRef}
-            className="w-full h-full object-contain"
-            src={active.videoSrc}
-            poster={active.media}
-            autoPlay
-            muted={isMuted}
-            loop
-            playsInline
-            preload="auto"
-            onCanPlay={(event) => {
-              event.currentTarget.play().catch((error) => {
-                console.warn("Fullscreen video autoplay was blocked:", error);
-                setIsPlaying(false);
-              });
-            }}
-            onPlay={() => setIsPlaying(true)}
-            onPause={() => setIsPlaying(false)}
-            onTimeUpdate={handleTimeUpdate}
-            onLoadedMetadata={handleLoadedMetadata}
-          />
-
-          {/* Top-right close button */}
-          <button
-            onClick={() => setIsExpanded(false)}
-            className="absolute top-5 right-5 w-11 h-11 flex items-center justify-center rounded-full bg-white/15 backdrop-blur-sm border-0 text-white hover:bg-white/30 transition-all"
-            aria-label="Close fullscreen"
-          >
-            <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-              <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z" />
-            </svg>
-          </button>
-
-          {/* Bottom controls bar */}
-          <div className="absolute bottom-0 left-0 right-0 px-8 py-5 flex items-center gap-4 text-xs font-medium text-white/90"
-            style={{ background: "linear-gradient(to top, rgba(0,0,0,0.7), transparent)" }}
-          >
-            {/* Play/Pause */}
-            <button
-              onClick={togglePlay}
-              className="w-9 h-9 flex items-center justify-center rounded-full bg-white/20 border-0 hover:bg-white/30 transition-all"
-              aria-label={isPlaying ? "Pause" : "Play"}
-            >
-              {isPlaying ? (
-                <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-                  <rect x="6" y="4" width="4" height="16" />
-                  <rect x="14" y="4" width="4" height="16" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current translate-x-0.5">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              )}
-            </button>
-
-            {/* Mute */}
-            <button onClick={toggleMute} className="hover:text-white transition-colors" aria-label={isMuted ? "Unmute" : "Mute"}>
-              {isMuted ? (
-                <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-                  <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zM3 9v6h4l5 5V4L7 9H3z" />
-                  <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" strokeWidth="2" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-                  <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
-                </svg>
-              )}
-            </button>
-
-            {/* Time + Seek bar */}
-            <span className="tabular-nums">{formatTime(currentTime)}</span>
-            <div className="relative flex-1 h-1.5 group/fs">
-              <input
-                type="range"
-                min="0"
-                max={duration}
-                value={currentTime}
-                onChange={handleSeek}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-              />
-              <div className="absolute inset-0 bg-white/20 rounded-full" />
-              <div
-                className="absolute inset-y-0 left-0 bg-white rounded-full"
-                style={{ width: `${duration ? (currentTime / duration) * 100 : 0}%` }}
-              />
-              <div
-                className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow scale-0 group-hover/fs:scale-100 transition-transform"
-                style={{ left: `${duration ? (currentTime / duration) * 100 : 0}%` }}
-              />
-            </div>
-            <span className="tabular-nums">{formatTime(duration)}</span>
-          </div>
-        </div>,
-        document.body
-      )}
     </section>
   );
 }
