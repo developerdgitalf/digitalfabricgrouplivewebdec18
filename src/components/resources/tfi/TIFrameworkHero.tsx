@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import heroVideo from "@/assets/Abstract_Blue.mp4";
+import heroVideo from "@/assets/gif/Abstract_Blue.gif";
 
 const TIFrameworkHero = () => {
   const [isInView, setIsInView] = useState(false);

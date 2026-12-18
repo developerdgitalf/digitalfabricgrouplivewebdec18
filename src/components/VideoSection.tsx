@@ -7,11 +7,12 @@ import ImagenieShow from "@/assets/Imageine.jpg";
 import ProsightShow from "@/assets/Prosightshow.jpg";
 import ConsultingShow from "@/assets/Digital Fabric Consulting.jpg";
 import ResearchShow from "@/assets/Research FAbricshow.jpg";
-import ConsultingVideo from "@/assets/DIGITALFABRIC_CONSULTING.mp4";
-import ImagenieVideo from "@/assets/Imagenie_video.mp4";
-import ProsightVideo from "@/assets/Prosight_video.mp4";
-import DF_Video from "@/assets/DF_video.mp4";
-import ResearchVideo from "@/assets/Researchfabric.mp4";
+
+import ConsultingVideo from "@/assets/videos/DIGITALFABRIC_CONSULTING.mp4";
+import ImagenieVideo from "@/assets/videos/Imagenie_video.mp4";
+import ProsightVideo from "@/assets/videos/Prosight_video.mp4";
+import DF_Video from "@/assets/videos/DF_video.mp4";
+import ResearchVideo from "@/assets/videos/Researchfabric.mp4";
 
 import DigitalFabricLogo from "@/assets/Digital_Fabric_logo-removebg.png";
 import ImagenieLogo from "@/assets/Imageine logo.png";
@@ -126,6 +127,8 @@ export default function VideoSection() {
   const active = showcaseBrands.find((b) => b.key === activeKey) ?? showcaseBrands[0];
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const fullscreenVideoRef = useRef<HTMLVideoElement>(null);
+  const [isVideoLoading, setIsVideoLoading] = useState(true);
   const [isPlaying, setIsPlaying] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -133,52 +136,86 @@ export default function VideoSection() {
   const [showControls, setShowControls] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
 
+  // Use the fullscreen player when it is open; otherwise use the inline player.
+  const getActiveVideo = () =>
+    (isExpanded ? fullscreenVideoRef.current : videoRef.current) ?? videoRef.current ?? fullscreenVideoRef.current;
+
+  // Reset playback only when the selected brand changes. Do not depend on
+  // isPlaying: doing so previously restarted the video on every play/pause click.
   useEffect(() => {
-    if (active.videoSrc) {
-      setShowControls(true);
-      const timer = setTimeout(() => setShowControls(false), 2500);
+    setCurrentTime(0);
+    setDuration(0);
+    setIsPlaying(true);
+    setIsVideoLoading(true);
+    setShowControls(true);
 
-      if (videoRef.current) {
-        videoRef.current.currentTime = 0;
-        setCurrentTime(0);
-        if (isPlaying) {
-          videoRef.current.play().catch(() => setIsPlaying(false));
-        }
-      }
-      return () => clearTimeout(timer);
-    }
-  }, [activeKey, active.videoSrc, isPlaying]);
+    const timer = window.setTimeout(() => setShowControls(false), 2500);
+    return () => window.clearTimeout(timer);
+  }, [activeKey]);
 
-  const togglePlay = () => {
-    if (!videoRef.current) return;
+  // When opening fullscreen, continue from the inline player's current position.
+  useEffect(() => {
+    if (!isExpanded) return;
+    const fullscreenVideo = fullscreenVideoRef.current;
+    if (!fullscreenVideo) return;
+
+    fullscreenVideo.currentTime = currentTime;
+    fullscreenVideo.muted = isMuted;
     if (isPlaying) {
-      videoRef.current.pause();
-    } else {
-      videoRef.current.play();
+      fullscreenVideo.play().catch((error) => {
+        console.warn("Fullscreen video playback was blocked:", error);
+        setIsPlaying(false);
+      });
     }
-    setIsPlaying(!isPlaying);
+  }, [isExpanded]);
+
+  const togglePlay = async () => {
+    const video = getActiveVideo();
+    if (!video) return;
+
+    if (video.paused) {
+      try {
+        await video.play();
+        setIsPlaying(true);
+      } catch (error) {
+        console.error("Video playback failed:", error);
+        setIsPlaying(false);
+      }
+    } else {
+      video.pause();
+      setIsPlaying(false);
+    }
   };
 
   const toggleMute = () => {
-    if (!videoRef.current) return;
-    videoRef.current.muted = !isMuted;
-    setIsMuted(!isMuted);
+    const video = getActiveVideo();
+    const nextMuted = !isMuted;
+    if (video) video.muted = nextMuted;
+    setIsMuted(nextMuted);
   };
 
   const skip = (seconds: number) => {
-    if (!videoRef.current) return;
-    videoRef.current.currentTime += seconds;
+    const video = getActiveVideo();
+    if (!video || !Number.isFinite(video.duration)) return;
+    video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + seconds));
   };
 
-  const handleTimeUpdate = () => {
-    if (videoRef.current) {
-      setCurrentTime(videoRef.current.currentTime);
-    }
+  const handleTimeUpdate = (event?: React.SyntheticEvent<HTMLVideoElement>) => {
+    const video = event?.currentTarget ?? getActiveVideo();
+    if (video) setCurrentTime(video.currentTime);
   };
 
-  const handleLoadedMetadata = () => {
-    if (videoRef.current) {
-      setDuration(videoRef.current.duration);
+  const handleLoadedMetadata = (event?: React.SyntheticEvent<HTMLVideoElement>) => {
+    const video = event?.currentTarget ?? getActiveVideo();
+    if (video && Number.isFinite(video.duration)) setDuration(video.duration);
+  };
+
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const time = Number(e.target.value);
+    const video = getActiveVideo();
+    if (video) {
+      video.currentTime = time;
+      setCurrentTime(time);
     }
   };
 
@@ -186,14 +223,6 @@ export default function VideoSection() {
     const minutes = Math.floor(time / 60);
     const seconds = Math.floor(time % 60);
     return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-  };
-
-  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const time = Number(e.target.value);
-    if (videoRef.current) {
-      videoRef.current.currentTime = time;
-      setCurrentTime(time);
-    }
   };
 
   const handleInstantRedirect = (e: React.MouseEvent, url: string) => {
@@ -362,28 +391,17 @@ export default function VideoSection() {
             minHeight: MOBILE_VIDEO_H,
           }}
         >
-          {/* Blurred Background Layer to fill letterbox areas elegantly */}
-          {active.videoSrc ? (
-            <div className="absolute inset-0 z-0 pointer-events-none">
-              <video
-                key={`bg-${active.videoSrc}`}
-                className="absolute inset-0 h-full w-full object-cover blur-[80px] opacity-50 scale-[1.2]"
-                src={active.videoSrc}
-                autoPlay
-                muted
-                loop
-                playsInline
-              />
-              <div className="absolute inset-0 bg-black/30" />
-            </div>
-          ) : (
-            <div
-              className="absolute inset-0 h-full w-full bg-cover bg-center blur-[80px] opacity-50 scale-[1.2] pointer-events-none"
-              style={{ backgroundImage: `url(${active.media})` }}
-            >
-              <div className="absolute inset-0 bg-black/30" />
-            </div>
-          )}
+          {/* Use the existing poster image for the blurred background.
+              This avoids downloading and decoding the same MP4 twice. */}
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <img
+              src={active.media}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover blur-[80px] opacity-50 scale-[1.2]"
+            />
+            <div className="absolute inset-0 bg-black/30" />
+          </div>
 
           {/* Foreground Video */}
           {active.videoSrc ? (
@@ -392,16 +410,42 @@ export default function VideoSection() {
               key={active.videoSrc}
               className="absolute inset-0 h-full w-full object-contain z-10 drop-shadow-[0_0_40px_rgba(0,0,0,0.6)] border-none outline-none"
               src={active.videoSrc}
+              poster={active.media}
               autoPlay
               muted={isMuted}
               loop
               playsInline
+              preload="auto"
               disablePictureInPicture
               controlsList="nodownload nofullscreen noremoteplayback"
+              onLoadStart={() => setIsVideoLoading(true)}
+              onWaiting={() => setIsVideoLoading(true)}
+              onCanPlay={(event) => {
+                setIsVideoLoading(false);
+                event.currentTarget.play().catch((error) => {
+                  console.warn("Inline video autoplay was blocked:", error);
+                  setIsPlaying(false);
+                });
+              }}
+              onPlay={() => setIsPlaying(true)}
+              onPause={() => setIsPlaying(false)}
+              onError={(event) => {
+                setIsVideoLoading(false);
+                console.error("Video failed to load:", active.videoSrc, event.currentTarget.error);
+              }}
               onTimeUpdate={handleTimeUpdate}
               onLoadedMetadata={handleLoadedMetadata}
             />
           ) : null}
+
+          {active.videoSrc && isVideoLoading && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/25 pointer-events-none">
+              <div className="flex flex-col items-center gap-3 text-white">
+                <span className="h-9 w-9 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                <span className="text-xs tracking-wide">Loading video…</span>
+              </div>
+            </div>
+          )}
 
           {/* Scrim */}
           <div
@@ -478,11 +522,11 @@ export default function VideoSection() {
                     <div className="absolute inset-0 bg-white/20 rounded-full" />
                     <div
                       className="absolute inset-y-0 left-0 bg-white rounded-full transition-all duration-100"
-                      style={{ width: `${(currentTime / duration) * 100}%` }}
+                      style={{ width: `${duration ? (currentTime / duration) * 100 : 0}%` }}
                     />
                     <div
                       className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-lg transition-all duration-100 scale-0 group-hover/progress:scale-100"
-                      style={{ left: `${(currentTime / duration) * 100}%` }}
+                      style={{ left: `${duration ? (currentTime / duration) * 100 : 0}%` }}
                     />
                   </div>
                   <span>{formatTime(duration)}</span>
@@ -658,21 +702,25 @@ export default function VideoSection() {
         >
           {/* The video â€” fills entire viewport */}
           <video
+            ref={fullscreenVideoRef}
             className="w-full h-full object-contain"
             src={active.videoSrc}
+            poster={active.media}
             autoPlay
             muted={isMuted}
             loop
             playsInline
+            preload="auto"
+            onCanPlay={(event) => {
+              event.currentTarget.play().catch((error) => {
+                console.warn("Fullscreen video autoplay was blocked:", error);
+                setIsPlaying(false);
+              });
+            }}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
             onTimeUpdate={handleTimeUpdate}
             onLoadedMetadata={handleLoadedMetadata}
-            ref={(el) => {
-              // Sync time position from the inline player
-              if (el) {
-                el.currentTime = currentTime;
-                if (isPlaying) el.play().catch(() => { });
-              }
-            }}
           />
 
           {/* Top-right close button */}

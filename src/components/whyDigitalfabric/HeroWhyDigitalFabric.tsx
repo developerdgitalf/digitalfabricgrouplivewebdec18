@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import dfVideo from "@/assets/Why_DIGITALFABRIC.mov";
+import dfVideo from "@/assets/gif/Why_DIGITALFABRIC.gif";
 
 const HeroWhyDigitalFabric: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);

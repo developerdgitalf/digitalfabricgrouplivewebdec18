@@ -1,5 +1,5 @@
 import React from "react";
-import heroVideo from "@/assets/Abstract_Background.mov";
+import heroVideo from "@/assets/gif/Abstract_Background.gif";
 
 const ISGStudiesHero = () => {
   return (

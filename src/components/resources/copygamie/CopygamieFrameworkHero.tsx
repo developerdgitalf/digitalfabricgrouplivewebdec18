@@ -1,5 +1,5 @@
 import React from "react";
-import heroVideo from "@/assets/Cubes_Shapes.mp4";
+import heroVideo from "@/assets/gif/Cubes_Shapes.gif";
 // import copygamieHero from "@/assets/Copygamie hero 0-843x1536.png";
 
 const CopygamieFrameworkHero = () => {

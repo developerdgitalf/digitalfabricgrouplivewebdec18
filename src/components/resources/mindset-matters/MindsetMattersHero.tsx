@@ -1,5 +1,5 @@
 import React from "react";
-import heroVideo from "@/assets/Circular_Path.mp4";
+import heroVideo from "@/assets/gif/Circular_Path.gif";
 
 const MindsetMattersHero = () => {
   return (

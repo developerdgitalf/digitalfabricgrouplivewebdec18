@@ -1,5 +1,5 @@
 import React from "react";
-import heroVideo from "@/assets/Abstract_Ribbon.mov";
+import heroVideo from "@/assets/gif/Abstract_Ribbon.gif";
 
 const AISwitchStoryboardsHero = () => {
   return (

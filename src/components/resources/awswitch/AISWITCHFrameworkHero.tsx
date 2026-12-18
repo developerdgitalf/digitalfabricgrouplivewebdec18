@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import aiswitchVideo from "@/assets/GettyImages.mov";
+import aiswitchVideo from "@/assets/gif/GettyImages.gif";
 
 const AISWITCHFrameworkHero = () => {
   const [isInView, setIsInView] = useState(false);
