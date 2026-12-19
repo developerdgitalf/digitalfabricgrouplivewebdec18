@@ -149,7 +149,7 @@ export default function VideoSection() {
             style={{ color: "#000", fontSize: "1.5rem" }}
           >
             DIGITALFABRIC® Group comprises of independent entities that drive new-generation digital business transformation,
-            AI consulting, and design firm. We integrate strategy, technology, and design to enable B2B and B2C businesses
+            AI consulting, and design support. We integrate strategy, technology, and design to enable B2B and B2C businesses
             to achieve pragmatic, innovation-led growth in an increasingly dynamic digital landscape.
           </p>
         </div>
