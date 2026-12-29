@@ -32,14 +32,14 @@ export default function HeroPage() {
         <section className="df-hero-content">
 
           <div className="df-eyebrow">
-            <span className="df-eyebrow-line" />
-            DIGITALFABRIC® GROUP OF COMPANIES
+            
+            DIGITALFABRICs® GROUP OF COMPANIES
           </div>
 
           <h1 className="df-hero-title">
            Frontier strategy,
             <br />
-            <em>AI and design.</em>
+            <em>AI Engineering and Tech Creatives.</em>
           </h1>
 
           <p className="df-hero-description">

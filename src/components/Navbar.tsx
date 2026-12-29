@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -6,7 +7,6 @@ import ResourcesMenu from "@/components/resources/ResourcesMenu";
 
 const navItems = [
   { name: "Why DigitalFabric?", path: "/why-digital-fabric" },
-  
   { name: "Resources", path: "#" },
   { name: "Insights", path: "/insights" },
   { name: "Contact Us", path: "/contact" },
@@ -14,12 +14,7 @@ const navItems = [
 
 const mobileResourceLinks = [
   { label: "TI Framework", path: "/resources/ti-framework" },
- 
-  
- 
   { label: "AISWITCH™ Framework", path: "/resources/aiswitch-framework" },
- 
-
   { label: "Copygamie Framework", path: "/copygamie-framework-free-use" },
   { label: "Success Stories", path: "/marketing-success-stories" },
 ];
@@ -28,6 +23,7 @@ const Navbar = () => {
   const [resourcesOpen, setResourcesOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
+
   const resourcesRef = useRef<HTMLLIElement | null>(null);
   const location = useLocation();
 
@@ -35,7 +31,9 @@ const Navbar = () => {
     if (location.pathname === path) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
     setMobileOpen(false);
+    setMobileResourcesOpen(false);
   };
 
   // Close desktop Resources dropdown when clicking outside
@@ -45,29 +43,52 @@ const Navbar = () => {
         setResourcesOpen(false);
       }
     };
+
     document.addEventListener("mousedown", handler);
+
     return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  // Close menus when route changes
+  useEffect(() => {
+    setResourcesOpen(false);
+    setMobileOpen(false);
+    setMobileResourcesOpen(false);
+  }, [location.pathname]);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [mobileOpen]);
 
-  const closeMobile = () => setMobileOpen(false);
+  const closeMobile = () => {
+    setMobileOpen(false);
+    setMobileResourcesOpen(false);
+  };
+
+  // Common desktop navigation styling
+  const desktopNavClass =
+    "px-3 py-2 text-[15.5px] md:text-[17px] font-sans font-semibold text-white hover:text-[#0B527B] transition flex items-center gap-1.5 whitespace-nowrap";
 
   return (
     <div className="fixed top-0 left-0 right-0 z-50">
-      {/* ────────────────────────────── HEADER BAR ────────────────────────────── */}
-   <header className="bg-[#092f47] text-white h-[68px] sm:h-[78px] md:h-[88px] flex items-center justify-between px-4 sm:px-8 md:px-10 lg:px-12 border-b border-black/10 shadow-sm transition-all duration-300">
 
+      {/* HEADER BAR */}
+      <header className="bg-[#092f47] text-white h-[68px] sm:h-[78px] md:h-[88px] flex items-center justify-between px-4 sm:px-8 md:px-10 lg:px-12 border-b border-black/10 shadow-sm transition-all duration-300">
 
-        {/* LEFT: Logo + Desktop Nav */}
+        {/* LEFT: LOGO + DESKTOP NAV */}
         <div className="flex items-center gap-5 min-w-0 overflow-hidden">
 
-          {/* Logo — smaller on mobile, original size on desktop */}
-          <Link to="/" onClick={() => handleNavClick("/")} className="flex items-center ml-[14px] flex-shrink-0 transition-transform hover:scale-[1.02]">
+          {/* LOGO */}
+          <Link
+            to="/"
+            onClick={() => handleNavClick("/")}
+            className="flex items-center ml-[14px] flex-shrink-0 transition-transform hover:scale-[1.02]"
+          >
             <img
               src={logo}
               alt="DigitalFabric"
@@ -75,74 +96,115 @@ const Navbar = () => {
             />
           </Link>
 
-          {/* Desktop navigation links — hidden on mobile */}
-          <nav className="hidden md:flex items-center pl-4">
+          {/* DESKTOP NAVIGATION */}
+          <nav className="hidden md:flex items-center pl-4 font-sans">
             <ul className="flex items-center">
+
               {navItems.map((item) => {
                 if (item.name === "Resources") {
                   return (
-                    <li key={item.name} ref={resourcesRef}>
+                    <li
+                      key={item.name}
+                      ref={resourcesRef}
+                      className="relative"
+                    >
                       <button
-                        onClick={() => setResourcesOpen(!resourcesOpen)}
-                        className="px-3 py-2 text-[15.5px] md:text-[17px] transition flex items-center gap-1.5 font-semibold text-white hover:text-[#0B527B]"
+                        type="button"
+                        onClick={() =>
+                          setResourcesOpen((prev) => !prev)
+                        }
+                        aria-expanded={resourcesOpen}
+                        aria-haspopup="true"
+                        className={desktopNavClass}
                       >
                         {item.name}
-                        <span className={`text-[12px] md:text-[14px] opacity-80 transition-transform duration-200 ${resourcesOpen ? "rotate-180" : ""}`}>▼</span>
+
+                        <span
+                          className={`text-[12px] md:text-[14px] opacity-80 transition-transform duration-200 ${
+                            resourcesOpen ? "rotate-180" : ""
+                          }`}
+                        >
+                          ▼
+                        </span>
                       </button>
+
+                      {/* RESOURCES MEGA MENU */}
                       {resourcesOpen && (
-                        <ResourcesMenu onNavigate={() => setResourcesOpen(false)} />
+                        <ResourcesMenu
+                          onNavigate={() => setResourcesOpen(false)}
+                        />
                       )}
                     </li>
                   );
                 }
+
                 return (
                   <li key={item.name} className="relative">
                     <Link
                       to={item.path}
                       onClick={() => handleNavClick(item.path)}
-                      className="px-3 py-2 text-[15.5px] md:text-[17px] text-white hover:text-[#0B527B] transition flex items-center gap-1.5 font-semibold"
+                      className={desktopNavClass}
                     >
                       {item.name}
-
                     </Link>
                   </li>
                 );
               })}
+
             </ul>
           </nav>
         </div>
 
-        {/* RIGHT: Subscribe (desktop only) + Hamburger (mobile only) */}
+        {/* RIGHT: DESKTOP SPACE + MOBILE HAMBURGER */}
         <div className="flex items-center gap-3 flex-shrink-0 ml-auto">
+
           <a
             href="#"
             className="hidden md:block text-[15.5px] md:text-[17px] font-medium text-white hover:text-[#0B527B] transition whitespace-nowrap"
-          >
-          
-          </a>
+          />
 
-          {/* Hamburger button — only on mobile */}
+          {/* MOBILE HAMBURGER */}
           <button
+            type="button"
             className="md:hidden flex items-center justify-center w-10 h-10 text-black rounded-lg hover:bg-black/5 transition"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2.5"
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             ) : (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16M4 18h16" />
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2.5"
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
               </svg>
             )}
           </button>
         </div>
       </header>
 
-      {/* ────────────────────────────── MOBILE SLIDE-IN MENU ────────────────────────────── */}
-      {/* Backdrop */}
+      {/* MOBILE BACKDROP */}
       {mobileOpen && (
         <div
           className="md:hidden fixed inset-0 top-[60px] bg-black/20 z-[55]"
@@ -150,27 +212,44 @@ const Navbar = () => {
         />
       )}
 
-      {/* Slide panel */}
+      {/* MOBILE SLIDE-IN MENU */}
       <div
-        className={`md:hidden fixed top-[60px] left-0 right-0 bottom-0 bg-white z-[60] overflow-y-auto
-          transform transition-transform duration-300 ease-in-out
-          ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`md:hidden fixed top-[60px] left-0 right-0 bottom-0 bg-white z-[60] overflow-y-auto transform transition-transform duration-300 ease-in-out ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
       >
-        <nav className="px-6 py-6">
+        <nav className="px-6 py-6 font-sans">
 
-          {/* Nav links */}
           <ul className="flex flex-col">
+
             {navItems.map((item) => (
-              <li key={item.name} className="border-b border-black/8">
+              <li
+                key={item.name}
+                className="border-b border-black/8"
+              >
                 {item.name === "Resources" ? (
                   <>
+                    {/* MOBILE RESOURCES BUTTON */}
                     <button
-                      onClick={() => setMobileResourcesOpen(!mobileResourcesOpen)}
+                      type="button"
+                      onClick={() =>
+                        setMobileResourcesOpen((prev) => !prev)
+                      }
                       className="w-full flex items-center justify-between py-4 text-[1rem] font-semibold text-black"
+                      aria-expanded={mobileResourcesOpen}
                     >
                       {item.name}
-                      <span className={`text-[11px] transition-transform duration-200 ${mobileResourcesOpen ? "rotate-180" : ""}`}>▼</span>
+
+                      <span
+                        className={`text-[11px] transition-transform duration-200 ${
+                          mobileResourcesOpen ? "rotate-180" : ""
+                        }`}
+                      >
+                        ▼
+                      </span>
                     </button>
+
+                    {/* MOBILE RESOURCE LINKS */}
                     {mobileResourcesOpen && (
                       <div className="pl-4 pb-4 flex flex-col gap-3 ml-1 border-l-2 border-[#0B527B]/25">
                         {mobileResourceLinks.map((sub) => (
@@ -198,7 +277,7 @@ const Navbar = () => {
               </li>
             ))}
 
-            {/* Subscribe */}
+            {/* SUBSCRIBE */}
             <li className="pt-4">
               <a
                 href="#"
@@ -208,13 +287,26 @@ const Navbar = () => {
                 Subscribe
               </a>
             </li>
+
           </ul>
 
-          {/* Footer inside mobile menu */}
+          {/* MOBILE FOOTER */}
           <div className="mt-10 pt-6 border-t border-black/10 text-center">
-            <img src={logo} alt="DigitalFabric" className="w-[110px] mx-auto opacity-60 mb-2" />
-            <p className="text-[0.72rem] text-black/40">© 2022 DIGITALFABRIC<sup className="text-[0.65em] align-top relative top-[0.12em] ml-0.5">®</sup>. All Rights Reserved.</p>
+            <img
+              src={logo}
+              alt="DigitalFabric"
+              className="w-[110px] mx-auto opacity-60 mb-2"
+            />
+
+            <p className="text-[0.72rem] text-black/40">
+              © 2022 DIGITALFABRIC
+              <sup className="text-[0.65em] align-top relative top-[0.12em] ml-0.5">
+                ®
+              </sup>
+              . All Rights Reserved.
+            </p>
           </div>
+
         </nav>
       </div>
 

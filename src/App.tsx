@@ -7,10 +7,12 @@ import {
   useLocation,
 } from "react-router-dom";
 
-import Navbar from "./components/Navbar";
+// GLOBAL COMPONENTS
+import Navbar2 from "./components/Navbar2";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
 
+// PAGE COMPONENTS
 import Home from "./pages/Home";
 import HeroPage from "./pages/Heropage";
 import Contact from "./pages/Contact";
@@ -27,84 +29,154 @@ import ISGStudies from "./pages/ISGStudies";
 import MindsetMatters from "./pages/MindsetMatters";
 import TowardsFrontierEnterprises from "./pages/TowardsFrontierEnterprises";
 
+// REACT QUERY CLIENT
 const queryClient = new QueryClient();
 
+// APPLICATION ROUTES
 const AppRoutes = () => {
   const location = useLocation();
+
   const isHeroPage = location.pathname === "/hero";
 
   return (
     <>
-      {!isHeroPage && <Navbar />}
+      {/* =====================================
+          GLOBAL NAVBAR2
+          VISIBLE ON ALL WEBSITE PAGES
+      ===================================== */}
+      {/* Show global Navbar2 only on pages without an internal navbar */}
+{location.pathname !== "/" && location.pathname !== "/hero" && (
+  <Navbar2 />
+)}
 
+      {/* SCROLL TO TOP */}
       <ScrollToTop />
 
+      {/* =====================================
+          WEBSITE ROUTES
+      ===================================== */}
       <Routes>
-        <Route path="/" element={<Home />} />
 
-        {/* Independent Hero Page */}
-        <Route path="/hero" element={<HeroPage />} />
+        {/* HOME */}
+        <Route
+          path="/"
+          element={<Home />}
+        />
 
-        {/* Existing pages - unchanged */}
-        <Route path="/contact" element={<Contact />} />
+        {/* INDEPENDENT HERO PAGE */}
+        <Route
+          path="/hero"
+          element={<HeroPage />}
+        />
+
+        {/* CONTACT */}
+        <Route
+          path="/contact"
+          element={<Contact />}
+        />
+
+        {/* WHY DIGITALFABRIC */}
         <Route
           path="/why-digital-fabric"
           element={<WhyDigitalFabric />}
         />
+
+        {/* =====================================
+            RESOURCES
+        ===================================== */}
+
+        {/* TI FRAMEWORK */}
         <Route
           path="/resources/ti-framework"
           element={<TFIFramework />}
         />
+
+        {/* TOWARDS FRONTIER ENTERPRISES 3.0 */}
         <Route
           path="/resources/towards-frontier-enterprises-3"
           element={<TowardsFrontierEnterprises />}
         />
+
+        {/* AISWITCH FRAMEWORK */}
         <Route
           path="/resources/aiswitch-framework"
           element={<AISWITCHFramework />}
         />
+
+        {/* AISWITCH STORYBOARDS */}
         <Route
           path="/resources/aiswitch-storyboards"
           element={<AISwitchStoryboards />}
         />
+
+        {/* MARKETING SUCCESS STORIES */}
         <Route
           path="/marketing-success-stories"
           element={<MarketingSuccessStories />}
         />
+
+        {/* COPYGAMIE FRAMEWORK */}
         <Route
           path="/copygamie-framework-free-use"
           element={<CopygamieFramework />}
         />
-        <Route path="/insights" element={<Insights />} />
+
+        {/* =====================================
+            INSIGHTS
+        ===================================== */}
+
+        <Route
+          path="/insights"
+          element={<Insights />}
+        />
+
         <Route
           path="/featured-insights"
           element={<FeaturedInsights />}
         />
+
+        {/* ISG STUDIES */}
         <Route
           path="/isg-studies-and-brochures"
           element={<ISGStudies />}
         />
+
+        {/* MINDSET MATTERS */}
         <Route
           path="/mind-matters"
           element={<MindsetMatters />}
         />
+
         <Route
           path="/mindsetmatters-charts-visuals"
           element={<MindsetMatters />}
         />
+
         <Route
           path="/resources/mindset-matters"
           element={<MindsetMatters />}
         />
 
-        <Route path="*" element={<NotFound />} />
+        {/* =====================================
+            404 NOT FOUND
+        ===================================== */}
+
+        <Route
+          path="*"
+          element={<NotFound />}
+        />
+
       </Routes>
 
+      {/* GLOBAL FOOTER
+          HIDDEN ONLY ON INDEPENDENT HERO PAGE */}
       {!isHeroPage && <Footer />}
+
     </>
   );
 };
 
+// MAIN APPLICATION
 const App = () => {
   return (
     <QueryClientProvider client={queryClient}>

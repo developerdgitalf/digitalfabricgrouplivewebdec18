@@ -1,5 +1,20 @@
 
 import { useState } from "react";
+import "./GroupShowcase2.css";
+
+// Background images
+import DigitalFabricShow from "@/assets/digital Fabric.jpeg";
+import ImagenieShow from "@/assets/Imageine.jpg";
+import ProsightShow from "@/assets/Prosightshow.jpg";
+import ConsultingShow from "@/assets/Digital Fabric Consulting.jpg";
+import ResearchShow from "@/assets/Research FAbricshow.jpg";
+
+// Company logos
+import DigitalFabricLogo from "@/assets/Digital_Fabric_logo-removebg.png";
+import ImagenieLogo from "@/assets/Imageine logo.png";
+import ProsightLogo from "@/assets/Prosight Logo.png";
+import DigitalFabricWhite from "@/assets/Digital fabric white.png";
+import ResearchFabricLogo from "@/assets/ResearchFabric logo 3.png";
 
 interface Company {
   id: string;
@@ -8,7 +23,13 @@ interface Company {
   heading: string;
   description: string;
   image: string;
+  videoUrl: string;
   link: string;
+  logoImage: string;
+  logoAlt: string;
+  logoWidth: number;
+  panelBg: string;
+  panelText: string;
 }
 
 const companies: Company[] = [
@@ -18,137 +39,181 @@ const companies: Company[] = [
     subtitle: "The TI Framework",
     heading: "Enabling scalable digital evolution",
     description:
-      "A unified framework guiding organizations toward building agile, technology-driven, and future-ready enterprises.",
-    image: "/images/showcase-digitalfabric.jpg",
+      "A technology integration framework helping enterprises connect systems, simplify operations, and accelerate digital transformation.",
+    image: DigitalFabricShow,
+    videoUrl:
+      "https://player.vimeo.com/video/1256469005?background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     link: "/resources/ti-framework",
+    logoImage: DigitalFabricLogo,
+    logoAlt: "DigitalFabric",
+    logoWidth: 190,
+    panelBg: "#090D35",
+    panelText: "#ffffff",
   },
   {
     id: "imagenie",
     name: "IMAGENIE®",
     subtitle: "Brand and design",
-    heading: "Creating memorable brand experiences",
+    heading: "Designing ideas into impactful experiences",
     description:
-      "We combine strategic thinking, creative design, and digital experiences to build meaningful brands that connect with customers.",
-    image: "/images/showcase-imagenie.jpg",
-    link: "#imagenie",
+      "A creative brand and design practice transforming ideas into meaningful identities, visual experiences, and digital communication.",
+    image: ImagenieShow,
+    videoUrl:
+      "https://player.vimeo.com/video/1256514950?h=6d4c12c87c&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
+    link: "#",
+    logoImage: ImagenieLogo,
+    logoAlt: "Imagenie",
+    logoWidth: 230,
+    panelBg: "#A96700",
+    panelText: "#ffffff",
   },
   {
     id: "prosight",
     name: "PROSIGHT™",
     subtitle: "AI capability insights",
-    heading: "Turning AI potential into business capability",
+    heading: "Understanding AI capability and maturity",
     description:
-      "Helping organizations understand AI capabilities, identify opportunities, and make informed decisions for intelligent transformation.",
-    image: "/images/showcase-prosight.jpg",
-    link: "#prosight",
+      "Helping organisations understand their AI readiness, identify opportunities, and build a clear path towards responsible AI adoption.",
+    image: ProsightShow,
+    videoUrl:
+      "https://player.vimeo.com/video/1256514949?h=7feb97c210&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
+    link: "#",
+    logoImage: ProsightLogo,
+    logoAlt: "Prosight",
+    logoWidth: 210,
+    panelBg: "#4ec9f3",
+    panelText: "#07172e",
   },
   {
     id: "consulting",
     name: "DIGITALFABRIC® Consulting",
     subtitle: "Transformation consulting",
-    heading: "Transforming businesses for the future",
+    heading: "Driving strategy to execution",
     description:
-      "Strategic transformation consulting that helps organizations navigate complexity, unlock opportunities, and accelerate sustainable growth.",
-    image: "/images/showcase-consulting.jpg",
-    link: "#consulting",
+      "A consulting practice delivering enterprise advisory, governance, and end-to-end digital transformation solutions with measurable business outcomes.",
+    image: ConsultingShow,
+    videoUrl:
+      "https://player.vimeo.com/video/1256514947?h=2f2c4a814d&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
+    link: "#",
+    logoImage: DigitalFabricWhite,
+    logoAlt: "DigitalFabric Consulting",
+    logoWidth: 260,
+    panelBg: "#092f47",
+    panelText: "#ffffff",
   },
   {
     id: "researchfabric",
     name: "RESEARCHFABRIC™",
     subtitle: "Micro-market reports",
-    heading: "Research that reveals new opportunities",
+    heading: "Powering enterprise research and transformation",
     description:
-      "Delivering micro-market intelligence, research-driven insights, and actionable information for better business decisions.",
-    image: "/images/showcase-researchfabric.jpg",
-    link: "#researchfabric",
+      "Research-led insights and market intelligence that help organisations understand opportunities and make informed business decisions.",
+    image: ResearchShow,
+    videoUrl:
+      "https://player.vimeo.com/video/1256515078?h=eb12ec9dd7&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
+    link: "#",
+    logoImage: ResearchFabricLogo,
+    logoAlt: "ResearchFabric",
+    logoWidth: 220,
+    panelBg: "#5ae0bb",
+    panelText: "#07172e",
   },
 ];
 
-export default function GroupShowcase() {
-  const [activeCompany, setActiveCompany] = useState(0);
+export default function GroupShowcase2() {
+  const [activeIndex, setActiveIndex] = useState(3);
 
-  const selectedCompany = companies[activeCompany];
+  const selectedCompany = companies[activeIndex];
 
   return (
-    <section className="df-showcase" id="companies">
-
-      {/* COMPANY SELECTOR */}
-      <div className="df-showcase-top">
-
+    <section className="df-showcase">
+      <div className="df-showcase-container">
         <div className="df-showcase-heading">
           <span>OUR COMPANIES AND PLATFORMS</span>
-          <span className="df-showcase-line" />
         </div>
 
         <div className="df-showcase-tabs">
-
           {companies.map((company, index) => (
             <button
               key={company.id}
               type="button"
               className={`df-showcase-tab ${
-                activeCompany === index ? "active" : ""
+                activeIndex === index ? "active" : ""
               }`}
-              onClick={() => setActiveCompany(index)}
-              aria-pressed={activeCompany === index}
+              onClick={() => setActiveIndex(index)}
+              aria-pressed={activeIndex === index}
             >
-              <span className="df-tab-name">
+              <span className="df-showcase-tab-name">
                 {company.name}
               </span>
-
-              <span className="df-tab-subtitle">
+              <span className="df-showcase-tab-subtitle">
                 {company.subtitle}
               </span>
             </button>
           ))}
-
         </div>
-      </div>
 
-      {/* DYNAMIC COMPANY CONTENT */}
-      <div className="df-showcase-content" key={selectedCompany.id}>
+        <div className="df-showcase-content">
+          <div
+            className="df-showcase-info"
+            style={{
+              backgroundColor: selectedCompany.panelBg,
+              color: selectedCompany.panelText,
+            }}
+          >
+            <div className="df-showcase-brand">
+              <img
+                src={selectedCompany.logoImage}
+                alt={selectedCompany.logoAlt}
+                style={{
+                  width: `${selectedCompany.logoWidth}px`,
+                }}
+                className="df-showcase-logo"
+              />
+            </div>
 
-        {/* LEFT CONTENT */}
-        <div className="df-showcase-info">
+            <div className="df-showcase-info-content">
+              <h2>{selectedCompany.heading}</h2>
 
-          <div className="df-showcase-brand">
-            <span className="df-showcase-brand-mark">〰</span>
-            <span>{selectedCompany.name}</span>
-            <small>{selectedCompany.subtitle}</small>
+              <p>{selectedCompany.description}</p>
+
+              <a
+                href={selectedCompany.link}
+                className="df-showcase-learn-more"
+                onClick={(event) => {
+                  if (selectedCompany.link === "#") {
+                    event.preventDefault();
+                  }
+                }}
+              >
+                <span className="df-showcase-learn-line" />
+                LEARN MORE
+              </a>
+            </div>
           </div>
 
-          <h2>{selectedCompany.heading}</h2>
+          <div className="df-showcase-visual">
+            {/* Poster remains behind the video as a fallback background */}
+            <img
+              src={selectedCompany.image}
+              alt=""
+              className="df-showcase-poster"
+              aria-hidden="true"
+            />
 
-          <p>{selectedCompany.description}</p>
-
-          <a
-            href={selectedCompany.link}
-            className="df-showcase-learn"
-          >
-            <span className="df-learn-line" />
-            LEARN MORE
-            <span className="df-learn-arrow">›</span>
-          </a>
-
+            {/* Vimeo video */}
+            <iframe
+              key={selectedCompany.id}
+              src={selectedCompany.videoUrl}
+              title={`${selectedCompany.name} video`}
+              className="df-showcase-vimeo"
+              allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </div>
         </div>
-
-        {/* RIGHT IMAGE */}
-        <div className="df-showcase-visual">
-
-          <img
-            src={selectedCompany.image}
-            alt={`${selectedCompany.name} brand visual`}
-            onError={(event) => {
-              event.currentTarget.style.visibility = "hidden";
-            }}
-          />
-
-          <div className="df-showcase-image-overlay" />
-
-        </div>
-
       </div>
-
     </section>
   );
 }

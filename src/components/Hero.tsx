@@ -1,4 +1,3 @@
-
 import marketingImg from "@/assets/Enterprise Marketing.jpg";
 import aismImg from "@/assets/prosight-aism.jpg";
 

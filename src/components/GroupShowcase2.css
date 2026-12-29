@@ -1,0 +1,424 @@
+
+/* =========================================
+   DIGITALFABRIC GROUP SHOWCASE
+========================================= */
+
+.df-showcase {
+  width: 100%;
+  padding: 48px 24px 55px;
+  background: #03091b;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.df-showcase-container {
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+/* =========================================
+   SECTION HEADING
+========================================= */
+
+.df-showcase-heading {
+  width: 100%;
+  margin-bottom: 24px;
+  border-bottom: 1px solid rgba(180, 200, 230, 0.25);
+  padding-bottom: 10px;
+}
+
+.df-showcase-heading span {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #b9c9e2;
+}
+
+/* =========================================
+   COMPANY TABS
+========================================= */
+
+.df-showcase-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  margin-bottom: 34px;
+}
+
+.df-showcase-tab {
+  position: relative;
+  min-width: 0;
+  min-height: 76px;
+  padding: 8px 18px 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
+  border: 0;
+  border-right: 1px solid rgba(180, 200, 230, 0.2);
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.df-showcase-tab:first-child {
+  padding-left: 0;
+}
+
+.df-showcase-tab:last-child {
+  border-right: 0;
+}
+
+.df-showcase-tab-name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #f5f7fc;
+}
+
+.df-showcase-tab-subtitle {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #b7c8e2;
+}
+
+.df-showcase-tab:hover .df-showcase-tab-name,
+.df-showcase-tab.active .df-showcase-tab-name {
+  color: #65d9f4;
+}
+
+.df-showcase-tab.active {
+  border-bottom-color: #56d8f4;
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.df-showcase-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  height: 480px;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #092f47;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+}
+
+/* =========================================
+   LEFT INFORMATION PANEL
+========================================= */
+
+.df-showcase-info {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  padding: 24px 36px 25px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.df-showcase-brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 75px;
+}
+
+.df-showcase-logo {
+  display: block;
+  max-width: 75%;
+  max-height: 75px;
+  height: auto;
+  object-fit: contain;
+}
+
+.df-showcase-info-content {
+  width: 100%;
+  max-width: 470px;
+  margin: auto 0;
+  padding: 15px 0;
+}
+
+.df-showcase-info-content h2 {
+  max-width: 440px;
+  margin: 0 auto 22px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(25px, 2.2vw, 36px);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+}
+
+.df-showcase-info-content p {
+  max-width: 460px;
+  margin: 0 auto;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  line-height: 1.75;
+  font-weight: 400;
+}
+
+.df-showcase-learn-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 25px;
+  color: inherit;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-decoration: none;
+  transition: opacity 0.25s ease;
+}
+
+.df-showcase-learn-more:hover {
+  opacity: 0.7;
+}
+
+.df-showcase-learn-line {
+  display: block;
+  width: 55px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+/* =========================================
+   RIGHT VIDEO PANEL
+========================================= */
+
+.df-showcase-visual {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #07172e;
+}
+
+/* Poster is only the background/fallback layer */
+.df-showcase-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Vimeo sits above the poster */
+.df-showcase-vimeo {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 100%;
+  min-height: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* =========================================
+   LAPTOP
+========================================= */
+
+@media (max-width: 1100px) {
+  .df-showcase {
+    padding: 40px 22px 45px;
+  }
+
+  .df-showcase-container {
+    max-width: 100%;
+  }
+
+  .df-showcase-content {
+    height: 430px;
+  }
+
+  .df-showcase-info {
+    padding: 22px 25px;
+  }
+
+  .df-showcase-info-content h2 {
+    font-size: 29px;
+  }
+
+  .df-showcase-info-content p {
+    font-size: 14px;
+  }
+
+  .df-showcase-tab {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .df-showcase-tab-name {
+    font-size: 12px;
+  }
+
+  .df-showcase-tab-subtitle {
+    font-size: 11px;
+  }
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 768px) {
+  .df-showcase {
+    padding: 35px 18px 40px;
+  }
+
+  .df-showcase-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    margin-bottom: 25px;
+  }
+
+  .df-showcase-tab {
+    min-height: 70px;
+    padding: 12px;
+    border-right: 1px solid rgba(180, 200, 230, 0.2);
+    border-bottom: 1px solid rgba(180, 200, 230, 0.2);
+  }
+
+  .df-showcase-tab:first-child {
+    padding-left: 12px;
+  }
+
+  .df-showcase-tab:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .df-showcase-content {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .df-showcase-info {
+    min-height: 350px;
+    padding: 25px 22px;
+  }
+
+  .df-showcase-brand {
+    min-height: 65px;
+  }
+
+  .df-showcase-logo {
+    max-height: 65px;
+  }
+
+  .df-showcase-info-content {
+    margin: 20px 0;
+  }
+
+  .df-showcase-info-content h2 {
+    font-size: 29px;
+  }
+
+  .df-showcase-visual {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+  .df-showcase {
+    padding: 28px 14px 32px;
+  }
+
+  .df-showcase-heading {
+    margin-bottom: 18px;
+  }
+
+  .df-showcase-heading span {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
+
+  .df-showcase-tabs {
+    margin-bottom: 20px;
+  }
+
+  .df-showcase-tab {
+    min-height: 66px;
+    padding: 10px 8px;
+    gap: 8px;
+  }
+
+  .df-showcase-tab:first-child {
+    padding-left: 8px;
+  }
+
+  .df-showcase-tab-name {
+    font-size: 11px;
+  }
+
+  .df-showcase-tab-subtitle {
+    font-size: 10px;
+  }
+
+  .df-showcase-info {
+    min-height: 330px;
+    padding: 22px 17px;
+  }
+
+  .df-showcase-brand {
+    min-height: 55px;
+  }
+
+  .df-showcase-logo {
+    max-height: 55px;
+  }
+
+  .df-showcase-info-content h2 {
+    font-size: 25px;
+    margin-bottom: 15px;
+  }
+
+  .df-showcase-info-content p {
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .df-showcase-learn-more {
+    margin-top: 20px;
+    font-size: 11px;
+  }
+
+  .df-showcase-visual {
+    aspect-ratio: 16 / 9;
+  }
+}

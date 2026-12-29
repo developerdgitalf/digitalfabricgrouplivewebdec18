@@ -8,24 +8,21 @@ export default function GroupHero() {
       <div className={styles.container}>
 
         {/* EYEBROW */}
-        <div className={styles.eyebrow}>
-          <span className={styles.line}></span>
-          <span>DIGITALFABRIC® GROUP OF COMPANIES</span>
-        </div>
+        <div className="df-eyebrow">
+            
+            DIGITALFABRICs® GROUP OF COMPANIES
+          </div>
 
-        {/* MAIN HEADING */}
-        <h1 className={styles.heading}>
-          Business strategy,
-          <br />
-          <em>AI and design.</em>
-        </h1>
+          <h1 className="df-hero-title">
+           Frontier strategy,
+            <br />
+            <em>AI Engineering and Tech Creatives.</em>
+          </h1>
 
-        {/* DESCRIPTION */}
-        <p className={styles.description}>
-          We help companies find new markets, put AI to work and design
-          <br className={styles.desktopBreak} />
-          experiences that customers remember.
-        </p>
+          <p className="df-hero-description">
+            We help companies find new markets, put AI to work and design
+            experiences that customers remember.
+          </p>
 
         {/* CTA BUTTONS */}
         <div className={styles.actions}>

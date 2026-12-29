@@ -29,14 +29,12 @@ body:has(.df-hero-page) #root {
 
 .df-hero-page {
   width: 100%;
-  min-height: 100vh;
+  height: auto;
+  min-height: 0;
   position: relative;
   overflow: hidden;
-
   color: #fff;
-  background: #03091e;
-
-  font-family: Arial, Helvetica, sans-serif;
+  background: transparent;
 }
 
 
