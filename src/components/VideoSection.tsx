@@ -1,7 +1,6 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-import { useState, type CSSProperties } from "react";
-
-// ASSETS
+// COMPANY SHOWCASE ASSETS
 import DigitalFabricShow from "@/assets/digital Fabric.jpeg";
 import ImagenieShow from "@/assets/Imageine.jpg";
 import ProsightShow from "@/assets/Prosightshow.jpg";
@@ -14,6 +13,7 @@ import ProsightLogo from "@/assets/Prosight Logo.png";
 import DigitalFabricWhite from "@/assets/Digital fabric white.png";
 import ResearchFabricLogo from "@/assets/ResearchFabric logo 3.png";
 import BrandLogo from "@/assets/logo.png";
+import heroBackground from "../assets/images/digitalfabric-hero-bg.png";
 
 const showcaseBrands = [
   {
@@ -122,331 +122,280 @@ const MOBILE_VIDEO_H = "320px";
 
 export default function VideoSection() {
   const [activeKey, setActiveKey] = useState(showcaseBrands[0].key);
+  const [isLightTheme, setIsLightTheme] = useState(false);
+  const [isShowcaseVisible, setIsShowcaseVisible] = useState(false);
+  const showcaseRef = useRef<HTMLDivElement | null>(null);
+
+  // The same five options change from the navy hero theme to the white theme
+  // after the user starts scrolling. This is normal scroll behaviour, not sticky.
+  useEffect(() => {
+    const updateTheme = () => {
+      setIsLightTheme(window.scrollY > 32);
+    };
+
+    updateTheme();
+    window.addEventListener("scroll", updateTheme, { passive: true });
+    return () => window.removeEventListener("scroll", updateTheme);
+  }, []);
+
+  // Load the Vimeo iframe only when the showcase approaches the viewport.
+  useEffect(() => {
+    const element = showcaseRef.current;
+    if (!element) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setIsShowcaseVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsShowcaseVisible(true);
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+    );
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const active =
-    showcaseBrands.find((b) => b.key === activeKey) ?? showcaseBrands[0];
+    showcaseBrands.find((brand) => brand.key === activeKey) ?? showcaseBrands[0];
 
-  const handleInstantRedirect = (
-    e: React.MouseEvent,
-    url: string
-  ) => {
-    e.stopPropagation();
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
+  const tabTheme = isLightTheme
+    ? {
+        backgroundColor: "#ffffff",
+        backgroundImage: "none",
+        inactiveColor: "#191919",
+        descriptionColor: "#343434",
+        inactiveProgress: "#d9d9d9",
+      }
+    : {
+        backgroundColor: "#03091b",
+        backgroundImage: `linear-gradient(90deg, rgba(2,7,25,0.76) 0%, rgba(2,7,25,0.48) 55%, rgba(2,7,25,0.34) 100%), url(${heroBackground})`,
+        inactiveColor: "#ffffff",
+        descriptionColor: "rgba(255,255,255,0.86)",
+        inactiveProgress: "rgba(255,255,255,0.36)",
+      };
 
   return (
-    <section
-      aria-label="DigitalFabric group showcase"
-      className="mx-auto w-full text-black pt-[30px] px-[12px] sm:px-[36px] md:px-[60px] lg:px-[60px]"
-      style={{
-        background: "#ffffff",
-        paddingBottom: "24px",
-      }}
-    >
-      {/* FIVE COMPANY PROGRESS LINES - MOVED TO TOP */}
+    <section aria-label="DigitalFabric company selector and showcase" className="w-full">
+      {/* ONE shared set of five company options. It starts on navy and turns white on scroll. */}
       <div
-        aria-hidden="true"
-        className="mx-auto max-w-[1400px] mt-15 mb-6 grid grid-cols-5 gap-7 max-[640px]:hidden px-2"
-      >
-        {showcaseBrands.map((b) => (
-          <span
-            key={b.key}
-            className="h-[6px] rounded-full transition-colors duration-500"
-            style={{
-              background:
-                b.key === activeKey ? b.progressColor : "#d9d9d9",
-            }}
-          />
-        ))}
-      </div>
-
-      {/* FIVE COMPANY BUTTONS - DESKTOP */}
-      <div className="video-section-desktop-tabs mx-auto max-w-[1400px] grid grid-cols-5 items-start gap-[26px] max-[640px]:hidden px-2">
-        {showcaseBrands.map((b) => (
-          <button
-            key={b.key}
-            type="button"
-            onClick={() => setActiveKey(b.key)}
-            className="cursor-pointer border-0 bg-transparent p-0 text-center transition-transform duration-200 hover:-translate-y-[2px]"
-            style={{
-              color: b.key === activeKey ? "#004773" : "#191717",
-            }}
-          >
-            <span
-              className="video-section-brand-title block font-serif font-bold leading-[1.2]"
-              style={{ fontSize: "clamp(1.05rem,1.6vw,2rem)" }}
-            >
-              {b.brandTitle}
-            </span>
-
-            {b.brandSubtitle && b.logoVariant !== "prosight" ? (
-              <span className="mt-[4px] block font-serif text-[0.82rem] font-bold leading-[1.1] uppercase tracking-wide opacity-100">
-                {b.brandSubtitle}
-              </span>
-            ) : null}
-
-            <span
-              className="mt-[6px] block font-serif text-[0.92rem] leading-[1.3] font-medium"
-              style={{ color: "#1a1919" }}
-            >
-              {b.brandDescription}
-            </span>
-          </button>
-        ))}
-      </div>
-
-      {/* RESPONSIVE COMPANY BUTTON STYLING */}
-      <style>{`
-        @media only screen and (min-width: 768px) and (max-width: 853px) {
-          .video-section-brand-title {
-            display: inline-flex;
-            align-items: flex-start;
-            justify-content: center;
-            white-space: nowrap;
-            line-height: 1;
-            font-size: calc(1.03rem - 1px) !important;
-          }
-
-          .video-section-desktop-tabs > button:nth-child(2) .video-section-imagenie-tm {
-            transform: translateY(0.06em) !important;
-          }
-
-          .video-section-desktop-tabs > button:nth-child(4) .video-section-brand-title {
-            white-space: normal;
-            display: inline-block;
-            max-width: 122px;
-            margin: 0 auto;
-            line-height: 1.05;
-            text-align: center;
-            font-size: calc(1.03rem - 1px) !important;
-          }
-
-          .video-section-desktop-tabs > button:nth-child(4) .video-section-consulting-top {
-            display: inline-flex;
-            align-items: flex-start;
-            white-space: nowrap;
-            line-height: 1;
-            font-size: 0.94em;
-          }
-
-          .video-section-desktop-tabs > button:nth-child(4) .video-section-consulting-r {
-            display: inline-block;
-            font-size: 0.66em;
-            line-height: 1;
-            vertical-align: text-top;
-            position: relative;
-            top: 0.03em;
-            margin-left: 1px;
-          }
-
-          .video-section-desktop-tabs > button:nth-child(4) .video-section-consulting-bottom {
-            line-height: 1.05;
-            font-size: 0.94em;
-          }
-        }
-      `}</style>
-
-      {/* FIVE COMPANY BUTTONS - MOBILE */}
-      <div className="mx-auto max-w-[1400px] hidden grid-cols-2 gap-[18px] pt-[18px] max-[640px]:grid px-2">
-        {showcaseBrands.map((b) => (
-          <div key={b.key} className="grid gap-3">
-            <span
-              className="h-[5px] w-[35%] justify-self-center rounded-full transition-colors duration-500"
-              style={{
-                background:
-                  b.key === activeKey
-                    ? b.progressColor
-                    : "rgba(255,255,255,0.45)",
-              }}
-              aria-hidden="true"
-            />
-
-            <button
-              type="button"
-              onClick={() => setActiveKey(b.key)}
-              className="cursor-pointer border-0 bg-transparent p-0 text-center"
-              style={{ color: "#ffffff" }}
-            >
-              <span className="block font-serif text-[0.92rem] font-bold leading-[1.05]">
-                {b.brandTitle}
-              </span>
-
-              <span
-                className="mt-[6px] block font-serif text-[0.7rem] leading-[1.25]"
-                style={{ color: "rgba(243,246,248,0.82)" }}
-              >
-                {b.brandDescription}
-              </span>
-            </button>
-          </div>
-        ))}
-      </div>
-
-      {/* FEATURE: LEFT PANEL + RIGHT VIDEO */}
-      <div
-        className="mx-auto max-w-[1400px] rounded-2xl overflow-hidden shadow-2xl flex flex-col lg:grid transition-all duration-700 ease-in-out bg-black/10"
+        className="relative w-full min-h-[255px] sm:min-h-[205px] lg:min-h-[165px]"
         style={{
-          gridTemplateColumns: "1fr 1fr",
+          backgroundColor: tabTheme.backgroundColor,
+          backgroundImage: tabTheme.backgroundImage,
+          backgroundSize: "cover",
+          backgroundPosition: "center bottom",
         }}
       >
-        {/* LEFT INFORMATION PANEL */}
-        <div
-          className="flex flex-col items-center justify-between text-center transition-all duration-700 ease-in-out overflow-hidden opacity-100 lg:min-h-0 lg:aspect-square"
-          style={{
-            background: active.panelBg,
-            color: active.panelText,
-            padding:
-              "clamp(24px,3.5vw,60px) clamp(16px,1.9vw,26px) clamp(24px,3vw,40px)",
-            width: "auto",
-            overflowY: "auto",
-          }}
-        >
-          {/* COMPANY LOGO */}
-          <div
-            className="w-full flex flex-col items-center justify-center bg-transparent"
-            style={{ minHeight: "clamp(80px,12vw,140px)" }}
-          >
-            <a
-              href={active.websiteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) =>
-                handleInstantRedirect(e, active.websiteUrl)
-              }
-              className="block hover:opacity-80 transition-none transform hover:scale-[1.01] w-full flex items-center justify-center cursor-pointer"
-              aria-label={`Visit ${active.brandTitle} website`}
-            >
-              <img
-                src={active.logoImage ?? BrandLogo}
-                alt={active.logoAlt}
-                className="mx-auto block object-contain"
-                style={{
-                  width: `min(${active.logoWidth}px, 95%)`,
-                }}
-              />
-            </a>
-
-            {/* PROSIGHT SUBTITLE */}
-            {active.logoVariant === "prosight" && active.brandSubtitle ? (
-              <span
-                className="mt-[10px] inline-block rounded-full px-[14px] py-[4px] text-[0.72rem] font-bold leading-none tracking-wider"
-                style={{
-                  background: "rgba(255,255,255,0.92)",
-                  color: "#3f5d8d",
-                  letterSpacing: "0.04em",
-                  whiteSpace: "normal",
-                  textAlign: "center",
-                  maxWidth: "100%",
-                  overflow: "visible",
-                }}
-              >
-                {active.brandSubtitle}
-              </span>
-            ) : null}
-          </div>
-
-          {/* HEADING */}
-          <h3
-            className={`mx-auto mb-0 w-full text-center font-serif leading-[1.2] tracking-[-0.02em] ${
-              active.key === "framework"
-                ? "text-[1.4rem] md:text-[clamp(1.6rem,2.5vw,2.8rem)]"
-                : "text-[1.25rem] md:text-[clamp(1.4rem,2vw,2.4rem)]"
-            }`}
-            style={{
-              maxWidth: active.key === "framework" ? 420 : 360,
-              color: active.panelText,
-              wordBreak: "break-word",
-              overflowWrap: "break-word",
-              whiteSpace: "normal",
-            }}
-          >
-            {active.heading}
-          </h3>
-
-          {/* DESCRIPTION */}
+        <div className="mx-auto flex min-h-[inherit] w-full max-w-[2200px] flex-col justify-center px-[clamp(1.25rem,5vw,7rem)] py-5 sm:py-6">
           <p
-            className={`mx-auto max-w-[420px] text-center font-serif leading-[1.6] ${
-              active.key === "framework"
-                ? "text-[1.1rem] md:text-[clamp(1.1rem,1.4vw,1.5rem)]"
-                : "text-[1rem] md:text-[clamp(1rem,1.2vw,1.3rem)]"
-            }`}
-            style={{
-              color: active.panelText,
-              display: "-webkit-box",
-              WebkitLineClamp: 4,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
-            } as CSSProperties}
+            className="mb-4 text-[clamp(0.62rem,0.72vw,0.82rem)] font-semibold uppercase tracking-[0.24em]"
+            style={{ color: isLightTheme ? "#092f47" : "rgba(255,255,255,0.88)" }}
           >
-            {active.description}
+            Our companies and platforms
           </p>
 
-          {/* LEARN MORE */}
-          <div className="w-full flex flex-col items-center">
-            <div
-              className="w-16 h-[1px] mb-6"
-              style={{
-                backgroundColor: `${active.panelText}44`,
-              }}
-            />
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
+            {showcaseBrands.map((brand, index) => {
+              const isActive = brand.key === activeKey;
+              return (
+                <button
+                  key={brand.key}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setActiveKey(brand.key)}
+                  className={`group min-w-0 cursor-pointer border-0 bg-transparent p-0 text-center ${
+                    index > 0 ? "lg:border-l lg:border-current/25 lg:pl-4" : ""
+                  }`}
+                  style={{
+                    color: isActive
+                      ? isLightTheme
+                        ? "#004773"
+                        : "#83ddf5"
+                      : tabTheme.inactiveColor,
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="mb-3 block h-[5px] w-full rounded-full"
+                    style={{
+                      backgroundColor: isActive
+                        ? brand.progressColor
+                        : tabTheme.inactiveProgress,
+                    }}
+                  />
 
-            <a
-              href={active.websiteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) =>
-                handleInstantRedirect(e, active.websiteUrl)
-              }
-              className="inline-flex items-center justify-center gap-2 group/btn transition-none hover:opacity-80 cursor-pointer"
-              style={{ color: active.panelText }}
-            >
-              <span className="font-serif font-bold text-[0.95rem] tracking-[0.05em] uppercase">
-                Learn More
-              </span>
+                  <span className="block break-words font-serif text-[clamp(1.1rem,1.35vw,1.6rem)] font-bold leading-[1.18]">
+  {brand.brandTitle}
+</span>
 
-              <svg
-                viewBox="0 0 24 24"
-                className="w-4 h-4 fill-current transform transition-transform duration-300 group-hover/btn:translate-x-1.5"
-                style={{ fill: active.panelText }}
-              >
-                <path d="M11.293 4.707a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L16.586 12l-5.293-5.293a1 1 0 010-1.414z" />
-              </svg>
-            </a>
+                  {brand.brandSubtitle && brand.logoVariant !== "prosight" ? (
+                   
+                   <span className="mt-1 block font-serif text-[clamp(0.8rem,0.95vw,1.1rem)] font-bold uppercase leading-[1.2] tracking-wide">
+                      {brand.brandSubtitle}
+                    </span>
+                    
+                  ) : null}
+
+                  <span
+                    className="mt-1.5 block font-serif text-[clamp(0.85rem,0.95vw,1.05rem)] font-medium leading-[1.4]"
+                    style={{ color: tabTheme.descriptionColor }}
+                  >
+                    {brand.brandDescription}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
+      </div>
 
-        {/* RIGHT VIMEO VIDEO */}
+      {/* White showcase area. No top gradient, shadow, or reveal animation. */}
+      <div className="w-full bg-white px-[12px] pb-6 pt-[clamp(28px,4vw,52px)] text-black sm:px-[36px] md:px-[60px] lg:px-[60px]">
         <div
-          key={active.key}
-          aria-label={`${active.brandTitle} featured video`}
-          className="relative overflow-hidden bg-black lg:aspect-square"
-          style={{
-            backgroundColor: "#000",
-            minHeight: MOBILE_VIDEO_H,
-          }}
+          ref={showcaseRef}
+          className="mx-auto flex max-w-[1400px] flex-col overflow-hidden rounded-2xl bg-black/10 lg:grid"
+          style={{ gridTemplateColumns: "1fr 1fr" }}
         >
-          {/* BLURRED POSTER BACKGROUND */}
-          <div className="absolute inset-0 z-0 pointer-events-none">
-            <img
-              src={active.media}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 h-full w-full object-cover blur-[80px] opacity-50 scale-[1.2]"
-            />
+          {/* LEFT INFORMATION PANEL */}
+          <div
+            className="flex flex-col items-center justify-between overflow-hidden text-center lg:aspect-square lg:min-h-0"
+            style={{
+              background: active.panelBg,
+              color: active.panelText,
+              padding:
+                "clamp(24px,3.5vw,60px) clamp(16px,1.9vw,26px) clamp(24px,3vw,40px)",
+              width: "auto",
+            }}
+          >
+            {/* COMPANY LOGO */}
+            <div
+              className="flex w-full flex-col items-center justify-center bg-transparent"
+              style={{ minHeight: "clamp(80px,12vw,140px)" }}
+            >
+              <a
+                href={active.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full cursor-pointer items-center justify-center"
+                aria-label={`Visit ${active.brandTitle} website`}
+              >
+                <img
+                  src={active.logoImage ?? BrandLogo}
+                  alt={active.logoAlt}
+                  className="mx-auto block object-contain"
+                  style={{ width: `min(${active.logoWidth}px, 95%)` }}
+                />
+              </a>
 
-            <div className="absolute inset-0 bg-black/30" />
+              {active.logoVariant === "prosight" && active.brandSubtitle ? (
+                <span
+                  className="mt-[10px] inline-block max-w-full rounded-full px-[14px] py-[4px] text-center text-[0.72rem] font-bold leading-tight tracking-wider"
+                  style={{ background: "rgba(255,255,255,0.92)", color: "#3f5d8d" }}
+                >
+                  {active.brandSubtitle}
+                </span>
+              ) : null}
+            </div>
+
+            {/* HEADING */}
+            <h3
+              className={`mx-auto mb-0 w-full text-center font-serif leading-[1.2] tracking-[-0.02em] ${
+                active.key === "framework"
+                  ? "text-[1.4rem] md:text-[clamp(1.6rem,2.5vw,2.8rem)]"
+                  : "text-[1.25rem] md:text-[clamp(1.4rem,2vw,2.4rem)]"
+              }`}
+              style={{
+                maxWidth: active.key === "framework" ? 420 : 360,
+                color: active.panelText,
+                overflowWrap: "break-word",
+              }}
+            >
+              {active.heading}
+            </h3>
+
+            {/* DESCRIPTION */}
+            <p
+              className={`mx-auto max-w-[420px] text-center font-serif leading-[1.6] ${
+                active.key === "framework"
+                  ? "text-[1.1rem] md:text-[clamp(1.1rem,1.4vw,1.5rem)]"
+                  : "text-[1rem] md:text-[clamp(1rem,1.2vw,1.3rem)]"
+              }`}
+              style={{
+                color: active.panelText,
+                display: "-webkit-box",
+                WebkitLineClamp: 4,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              } as CSSProperties}
+            >
+              {active.description}
+            </p>
+
+            {/* LEARN MORE */}
+            <div className="flex w-full flex-col items-center">
+              <div
+                className="mb-6 h-px w-16"
+                style={{ backgroundColor: `${active.panelText}44` }}
+              />
+              <a
+                href={active.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/btn inline-flex cursor-pointer items-center justify-center gap-2"
+                style={{ color: active.panelText }}
+              >
+                <span className="font-serif text-[0.95rem] font-bold uppercase tracking-[0.05em]">
+                  Learn More
+                </span>
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4 fill-current transition-transform duration-300 group-hover/btn:translate-x-1.5"
+                  aria-hidden="true"
+                >
+                  <path d="M11.293 4.707a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L16.586 12l-5.293-5.293a1 1 0 010-1.414z" />
+                </svg>
+              </a>
+            </div>
           </div>
 
-          {/* VIMEO BACKGROUND PLAYER */}
-          <iframe
-            key={active.vimeoSrc}
-            src={active.vimeoSrc}
-            title={`${active.brandTitle} video`}
-            className="absolute inset-0 z-10 h-full w-full border-0"
-            allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
+          {/* RIGHT VIMEO VIDEO */}
+          <div
+            key={active.key}
+            aria-label={`${active.brandTitle} featured video`}
+            className="relative overflow-hidden bg-black lg:aspect-square"
+            style={{ backgroundColor: "#000", minHeight: MOBILE_VIDEO_H }}
+          >
+            {/* Poster remains visible while Vimeo is loading. */}
+            <div className="pointer-events-none absolute inset-0 z-0">
+              <img
+                src={active.media}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 h-full w-full scale-[1.2] object-cover blur-[80px] opacity-50"
+              />
+              <div className="absolute inset-0 bg-black/30" />
+            </div>
+
+            {isShowcaseVisible ? (
+              <iframe
+                key={active.vimeoSrc}
+                src={active.vimeoSrc}
+                title={`${active.brandTitle} video`}
+                className="absolute inset-0 z-10 h-full w-full border-0"
+                allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                loading="eager"
+                allowFullScreen
+              />
+            ) : null}
+          </div>
         </div>
       </div>
     </section>

@@ -36,25 +36,23 @@ export default function HeroPage() {
             DIGITALFABRICs® GROUP OF COMPANIES
           </div>
 
-          <h1 className="df-hero-title">
-           Frontier strategy,
-            <br />
-            <em>AI Engineering and Tech Creatives.</em>
-          </h1>
+      <h1 className="df-hero-title">
+  Frontier strategy,{" "}
+  <em>AI Engineering and Tech Creatives.</em>
+</h1>
 
-          <p className="df-hero-description">
-            We help companies find new markets, put AI to work and design
-            experiences that customers remember.
-          </p>
+<p className="df-hero-description">
+  We help companies find new markets, put AI to work and design
+  experiences that customers remember.
+</p>
 
           <div className="df-hero-actions">
 
             <a
               href="/why-digital-fabric"
-              className="df-explore-btn"
-            >
+              className="df-explore-btn" >
               Explore the group
-              <span>→</span>
+              
             </a>
 
             <a
