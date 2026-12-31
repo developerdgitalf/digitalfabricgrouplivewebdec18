@@ -239,12 +239,12 @@ export default function VideoSection() {
                   />
 
                   {/* Fixed title height keeps all subtitles aligned, including wrapped titles. */}
-                  <span className="flex h-[2.5em] w-full items-start justify-center break-words font-serif text-[clamp(0.82rem,1.05vw,1.35rem)] font-bold leading-[1.18] tracking-normal">
+                  <span className="flex h-[2.5em] w-full items-start justify-center break-words font-serif text-[clamp(1.12rem,1.05vw,1.35rem)] font-bold leading-[1.18] tracking-normal">
                     {brand.brandTitle}
                   </span>
 
                   {/* Reserve a subtitle line even when a company has no subtitle. */}
-                  <span className="flex h-[1.3em] w-full items-start justify-center font-serif text-[clamp(0.65rem,0.8vw,0.95rem)] font-bold uppercase leading-[1.2] tracking-normal">
+                  <span className="flex h-[1.3em] w-full items-start justify-center font-serif text-[clamp(0.85rem,0.8vw,0.95rem)] font-bold uppercase leading-[1.2] tracking-normal">
                     {brand.brandSubtitle || "\u00A0"}
                   </span>
 
