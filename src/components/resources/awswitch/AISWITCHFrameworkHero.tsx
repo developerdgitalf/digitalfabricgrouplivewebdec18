@@ -51,7 +51,7 @@ const AISWITCHFrameworkHero = () => {
 
         {/* MAIN HEADING */}
         <h1
-          className={`m-0 max-w-[20ch] font-serif text-[clamp(1.75rem,4.5vw,3.125rem)] font-bold leading-none tracking-[-0.05em] text-white [text-shadow:0_14px_34px_rgba(0,0,0,0.12)] will-change-[transform,opacity,filter] transition-all duration-[1050ms] ${
+          className={`m-0 max-w-[20ch] font-serif text-[clamp(1.75rem,4.5vw,3.125rem)] font-bold leading-none tracking-[-0.05em] text-white [text-shadow:0_14px_34px_rgba(0,0,0,0.12)] will-change-[transform,opacity,filter] transition-all duration-[time:1050ms] ${
             isInView
               ? "translate-y-0 scale-100 blur-0 opacity-100"
               : "translate-y-14 scale-[0.96] blur-[10px] opacity-0"
