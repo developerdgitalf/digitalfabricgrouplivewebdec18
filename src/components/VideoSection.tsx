@@ -23,7 +23,7 @@ const showcaseBrands = [
     brandDescription: "Enterprise Transformation Framework",
     panelBg: "#090D35",
     panelText: "#f7f6f2",
-    progressColor: "#4cc9ff",
+    activeColor: "#004773",
     media: DigitalFabricShow,
     vimeoSrc:
       "https://player.vimeo.com/video/1256469005?background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
@@ -43,7 +43,7 @@ const showcaseBrands = [
     brandDescription: "Creative Design Agency",
     panelBg: "#A96700",
     panelText: "#000000",
-    progressColor: "#4cc9ff",
+    activeColor: "#A96700",
     media: ImagenieShow,
     vimeoSrc:
       "https://player.vimeo.com/video/1256514950?h=6d4c12c87c&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
@@ -59,11 +59,11 @@ const showcaseBrands = [
   {
     key: "prosight",
     brandTitle: "PROSIGHT™",
-    brandSubtitle: "AI Engineering Capabilities Study",
+    brandSubtitle: "AI ENGINEERING CAPABILITIES STUDY",
     brandDescription: "AI Capability Insights",
     panelBg: "#4ec9f3",
     panelText: "#000000",
-    progressColor: "#4cc9ff",
+    activeColor: "#0783A8",
     media: ProsightShow,
     vimeoSrc:
       "https://player.vimeo.com/video/1256514949?h=7feb97c210&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
@@ -79,11 +79,11 @@ const showcaseBrands = [
   {
     key: "consulting",
     brandTitle: "DIGITALFABRIC® CONSULTING",
-    brandSubtitle: "",
-    brandDescription: "Strategic Transformation Consulting",
+    brandSubtitle: "Strategic Transformation Consulting",
+    brandDescription: "",
     panelBg: "#092f47",
     panelText: "#ffffff",
-    progressColor: "#4cc9ff",
+    activeColor: "#092F47",
     media: ConsultingShow,
     vimeoSrc:
       "https://player.vimeo.com/video/1256514947?h=2f2c4a814d&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
@@ -99,11 +99,11 @@ const showcaseBrands = [
   {
     key: "research",
     brandTitle: "RESEARCHFABRIC™",
-    brandSubtitle: "",
-    brandDescription: "Micro-Market Reports",
+    brandSubtitle: "Micro-Market Reports",
+    brandDescription: "",
     panelBg: "#5ae0bb",
     panelText: "#000000",
-    progressColor: "#4cc9ff",
+    activeColor: "#087C64",
     media: ResearchShow,
     vimeoSrc:
       "https://player.vimeo.com/video/1256515078?h=eb12ec9dd7&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
@@ -126,8 +126,7 @@ export default function VideoSection() {
   const [isShowcaseVisible, setIsShowcaseVisible] = useState(false);
   const showcaseRef = useRef<HTMLDivElement | null>(null);
 
-  // The same five options change from the navy hero theme to the white theme
-  // after the user starts scrolling. This is normal scroll behaviour, not sticky.
+  // Switch the shared company selector from its navy appearance to white on scroll.
   useEffect(() => {
     const updateTheme = () => {
       setIsLightTheme(window.scrollY > 32);
@@ -182,8 +181,11 @@ export default function VideoSection() {
       };
 
   return (
-    <section aria-label="DigitalFabric company selector and showcase" className="w-full">
-      {/* ONE shared set of five company options. It starts on navy and turns white on scroll. */}
+    <section
+      aria-label="DigitalFabric company selector and showcase"
+      className="w-full"
+    >
+      {/* One shared set of five company options. */}
       <div
         className="relative w-full min-h-[255px] sm:min-h-[205px] lg:min-h-[165px]"
         style={{
@@ -195,57 +197,65 @@ export default function VideoSection() {
       >
         <div className="mx-auto flex min-h-[inherit] w-full max-w-[2200px] flex-col justify-center px-[clamp(1.25rem,5vw,7rem)] py-5 sm:py-6">
           <p
-            className="mb-4 text-[clamp(0.62rem,0.72vw,0.82rem)] font-semibold uppercase tracking-[0.24em]"
-            style={{ color: isLightTheme ? "#092f47" : "rgba(255,255,255,0.88)" }}
+            className="mb-4 text-[clamp(0.62rem,0.72vw,0.82rem)] font-semibold uppercase tracking-normal"
+            style={{
+              color: isLightTheme ? "#092f47" : "rgba(255,255,255,0.88)",
+            }}
           >
             Our companies and platforms
           </p>
 
-          <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
+          {/* Five columns share the same progress, title, subtitle and description baselines. */}
+          <div className="grid w-full grid-cols-2 items-start gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
             {showcaseBrands.map((brand, index) => {
               const isActive = brand.key === activeKey;
+              const activeTextColor = isLightTheme ? brand.activeColor : "#83ddf5";
+              const activeProgressColor = isLightTheme
+                ? brand.activeColor
+                : "#4cc9ff";
+
               return (
                 <button
                   key={brand.key}
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setActiveKey(brand.key)}
-                  className={`group min-w-0 cursor-pointer border-0 bg-transparent p-0 text-center ${
+                  className={`group flex h-full min-w-0 flex-col items-center justify-start border-0 bg-transparent p-0 text-center ${
                     index > 0 ? "lg:border-l lg:border-current/25 lg:pl-4" : ""
                   }`}
                   style={{
-                    color: isActive
-                      ? isLightTheme
-                        ? "#004773"
-                        : "#83ddf5"
-                      : tabTheme.inactiveColor,
+                    color: isActive ? activeTextColor : tabTheme.inactiveColor,
                   }}
                 >
+                  {/* Progress bars align at the top of every column. */}
                   <span
                     aria-hidden="true"
-                    className="mb-3 block h-[5px] w-full rounded-full"
+                    className="mb-3 block h-[5px] w-full shrink-0 rounded-full"
                     style={{
                       backgroundColor: isActive
-                        ? brand.progressColor
+                        ? activeProgressColor
                         : tabTheme.inactiveProgress,
                     }}
                   />
 
-                  <span className="block break-words font-serif text-[clamp(1.1rem,1.35vw,1.6rem)] font-bold leading-[1.18]">
-  {brand.brandTitle}
-</span>
+                  {/* Fixed title height keeps all subtitles aligned, including wrapped titles. */}
+                  <span className="flex h-[2.5em] w-full items-start justify-center break-words font-serif text-[clamp(0.82rem,1.05vw,1.35rem)] font-bold leading-[1.18] tracking-normal">
+                    {brand.brandTitle}
+                  </span>
 
-                  {brand.brandSubtitle && brand.logoVariant !== "prosight" ? (
-                   
-                   <span className="mt-1 block font-serif text-[clamp(0.8rem,0.95vw,1.1rem)] font-bold uppercase leading-[1.2] tracking-wide">
-                      {brand.brandSubtitle}
-                    </span>
-                    
-                  ) : null}
+                  {/* Reserve a subtitle line even when a company has no subtitle. */}
+                  <span className="flex h-[1.3em] w-full items-start justify-center font-serif text-[clamp(0.65rem,0.8vw,0.95rem)] font-bold uppercase leading-[1.2] tracking-normal">
+                    {brand.brandSubtitle || "\u00A0"}
+                  </span>
 
                   <span
-                    className="mt-1.5 block font-serif text-[clamp(0.85rem,0.95vw,1.05rem)] font-medium leading-[1.4]"
-                    style={{ color: tabTheme.descriptionColor }}
+                    className="mt-1.5 flex h-[2.6em] w-full items-start justify-center font-serif text-[clamp(0.7rem,0.85vw,1.05rem)] font-medium leading-[1.3] tracking-normal"
+                    style={{
+                      color:
+                        isActive && isLightTheme
+                          ? brand.activeColor
+                          : tabTheme.descriptionColor,
+                    }}
                   >
                     {brand.brandDescription}
                   </span>
@@ -296,8 +306,11 @@ export default function VideoSection() {
 
               {active.logoVariant === "prosight" && active.brandSubtitle ? (
                 <span
-                  className="mt-[10px] inline-block max-w-full rounded-full px-[14px] py-[4px] text-center text-[0.72rem] font-bold leading-tight tracking-wider"
-                  style={{ background: "rgba(255,255,255,0.92)", color: "#3f5d8d" }}
+                  className="mt-[10px] inline-block max-w-full rounded-full px-[14px] py-[4px] text-center text-[0.72rem] font-bold leading-tight tracking-normal"
+                  style={{
+                    background: "rgba(255,255,255,0.92)",
+                    color: "#3f5d8d",
+                  }}
                 >
                   {active.brandSubtitle}
                 </span>
@@ -306,7 +319,7 @@ export default function VideoSection() {
 
             {/* HEADING */}
             <h3
-              className={`mx-auto mb-0 w-full text-center font-serif leading-[1.2] tracking-[-0.02em] ${
+              className={`mx-auto mb-0 w-full text-center font-serif leading-[1.2] ${
                 active.key === "framework"
                   ? "text-[1.4rem] md:text-[clamp(1.6rem,2.5vw,2.8rem)]"
                   : "text-[1.25rem] md:text-[clamp(1.4rem,2vw,2.4rem)]"
@@ -351,7 +364,7 @@ export default function VideoSection() {
                 className="group/btn inline-flex cursor-pointer items-center justify-center gap-2"
                 style={{ color: active.panelText }}
               >
-                <span className="font-serif text-[0.95rem] font-bold uppercase tracking-[0.05em]">
+                <span className="font-serif text-[0.95rem] font-bold uppercase">
                   Learn More
                 </span>
                 <svg
@@ -383,6 +396,7 @@ export default function VideoSection() {
               <div className="absolute inset-0 bg-black/30" />
             </div>
 
+            {/* Mount Vimeo after the showcase enters the viewport. */}
             {isShowcaseVisible ? (
               <iframe
                 key={active.vimeoSrc}
