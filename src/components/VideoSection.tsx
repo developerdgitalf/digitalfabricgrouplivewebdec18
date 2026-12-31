@@ -185,6 +185,23 @@ export default function VideoSection() {
       aria-label="DigitalFabric company selector and showcase"
       className="w-full"
     >
+      {/* Size the desktop showcase to the available viewport height.
+          The selector row remains above it; mobile keeps natural content height. */}
+      <style>{`
+        @media (min-width: 1024px) {
+          .video-showcase-viewport {
+            width: min(100%, 1800px, calc(200svh - 440px));
+            height: max(360px, min(900px, calc(100svh - 220px), calc(50vw - 60px)));
+          }
+
+          .video-showcase-viewport .video-showcase-panel,
+          .video-showcase-viewport .video-showcase-media {
+            height: 100%;
+            min-height: 0;
+            aspect-ratio: auto;
+          }
+        }
+      `}</style>
       {/* One shared set of five company options. */}
       <div
         className="relative w-full min-h-[255px] sm:min-h-[205px] lg:min-h-[165px]"
@@ -270,12 +287,12 @@ export default function VideoSection() {
       <div className="w-full bg-white px-[12px] pb-6 pt-[clamp(12px,2vw,12px)] text-black sm:px-[36px] md:px-[60px] lg:px-[60px]">
         <div
           ref={showcaseRef}
-          className="mx-auto flex max-w-[1400px] flex-col overflow-hidden rounded-2xl bg-black/10 lg:grid"
+          className="video-showcase-viewport mx-auto flex w-full max-w-[1800px] flex-col overflow-hidden rounded-2xl bg-black/10 lg:grid"
           style={{ gridTemplateColumns: "1fr 1fr" }}
         >
           {/* LEFT INFORMATION PANEL */}
           <div
-            className="flex flex-col items-center justify-between overflow-hidden text-center lg:aspect-square lg:min-h-0"
+            className="video-showcase-panel flex flex-col items-center justify-between overflow-hidden text-center lg:min-h-0"
             style={{
               background: active.panelBg,
               color: active.panelText,
@@ -382,7 +399,7 @@ export default function VideoSection() {
           <div
             key={active.key}
             aria-label={`${active.brandTitle} featured video`}
-            className="relative overflow-hidden bg-black lg:aspect-square"
+            className="video-showcase-media relative overflow-hidden bg-black"
             style={{ backgroundColor: "#000", minHeight: MOBILE_VIDEO_H }}
           >
             {/* Poster remains visible while Vimeo is loading. */}
