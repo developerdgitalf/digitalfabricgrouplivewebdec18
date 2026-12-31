@@ -267,7 +267,7 @@ export default function VideoSection() {
       </div>
 
       {/* White showcase area. No top gradient, shadow, or reveal animation. */}
-      <div className="w-full bg-white px-[12px] pb-6 pt-[clamp(28px,4vw,52px)] text-black sm:px-[36px] md:px-[60px] lg:px-[60px]">
+      <div className="w-full bg-white px-[12px] pb-6 pt-[clamp(12px,2vw,12px)] text-black sm:px-[36px] md:px-[60px] lg:px-[60px]">
         <div
           ref={showcaseRef}
           className="mx-auto flex max-w-[1400px] flex-col overflow-hidden rounded-2xl bg-black/10 lg:grid"
