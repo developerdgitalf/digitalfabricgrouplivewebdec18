@@ -7,6 +7,8 @@ import ProsightVideo from "@/assets/videos/Prosight_video.mp4";
 import ConsultingVideo from "@/assets/videos/DIGITALFABRIC_CONSULTING.mp4";
 import ResearchVideo from "@/assets/videos/Researchfabric.mp4";
 
+
+
 import DigitalFabricPoster from "@/assets/videos/DF-video-img.png";
 import ImageniePoster from "@/assets/videos/Imagenie_video-img.png";
 import ProsightPoster from "@/assets/videos/Prosight_video-img.png";
