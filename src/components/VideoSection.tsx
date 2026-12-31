@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-// COMPANY SHOWCASE ASSETS
-import DigitalFabricShow from "@/assets/digital Fabric.jpeg";
-import ImagenieShow from "@/assets/Imageine.jpg";
-import ProsightShow from "@/assets/Prosightshow.jpg";
-import ConsultingShow from "@/assets/Digital Fabric Consulting.jpg";
-import ResearchShow from "@/assets/Research FAbricshow.jpg";
+// COMPANY VIDEO POSTER IMAGES (PNG)
+import DigitalFabricPoster from "@/assets/videos/DF-video-img.png";
+import ImageniePoster from "@/assets/videos/Imagenie_video-img.png";
+import ProsightPoster from "@/assets/videos/Prosight_video-img.png";
+import ConsultingPoster from "@/assets/videos/DIGITALFABRIC_CONSULTING-img.png";
+import ResearchPoster from "@/assets/videos/Researchfabric-img.png";
 
 import DigitalFabricLogo from "@/assets/Digital_Fabric_logo-removebg.png";
 import ImagenieLogo from "@/assets/Imageine logo.png";
@@ -24,7 +24,7 @@ const showcaseBrands = [
     panelBg: "#090D35",
     panelText: "#f7f6f2",
     activeColor: "#004773",
-    media: DigitalFabricShow,
+    media: DigitalFabricPoster,
     vimeoSrc:
       "https://player.vimeo.com/video/1256469005?background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     logoVariant: "framework",
@@ -44,7 +44,7 @@ const showcaseBrands = [
     panelBg: "#A96700",
     panelText: "#000000",
     activeColor: "#A96700",
-    media: ImagenieShow,
+    media: ImageniePoster,
     vimeoSrc:
       "https://player.vimeo.com/video/1256514950?h=6d4c12c87c&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     logoVariant: "imagenie",
@@ -64,7 +64,7 @@ const showcaseBrands = [
     panelBg: "#4ec9f3",
     panelText: "#000000",
     activeColor: "#0783A8",
-    media: ProsightShow,
+    media: ProsightPoster,
     vimeoSrc:
       "https://player.vimeo.com/video/1256514949?h=7feb97c210&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     logoVariant: "prosight",
@@ -84,7 +84,7 @@ const showcaseBrands = [
     panelBg: "#092f47",
     panelText: "#ffffff",
     activeColor: "#092F47",
-    media: ConsultingShow,
+    media: ConsultingPoster,
     vimeoSrc:
       "https://player.vimeo.com/video/1256514947?h=2f2c4a814d&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     logoVariant: "consulting",
@@ -104,7 +104,7 @@ const showcaseBrands = [
     panelBg: "#5ae0bb",
     panelText: "#000000",
     activeColor: "#087C64",
-    media: ResearchShow,
+    media: ResearchPoster,
     vimeoSrc:
       "https://player.vimeo.com/video/1256515078?h=eb12ec9dd7&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     logoVariant: "research",
