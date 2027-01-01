@@ -1,4 +1,5 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import Player from "@vimeo/player";
 
 // COMPANY VIDEO POSTER IMAGES (PNG)
 import DigitalFabricPoster from "@/assets/videos/DF-video-img.png";
@@ -7,8 +8,7 @@ import ProsightPoster from "@/assets/videos/Prosight_video-img.png";
 import ConsultingPoster from "@/assets/videos/DIGITALFABRIC_CONSULTING-img.png";
 import ResearchPoster from "@/assets/videos/Researchfabric-img.png";
 
-// COMPANY VIDEOS HOSTED ON media.digitalfabric.group
-
+// COMPANY LOGOS
 import DigitalFabricLogo from "@/assets/Digital_Fabric_logo-removebg.png";
 import ImagenieLogo from "@/assets/Imageine logo.png";
 import ProsightLogo from "@/assets/Prosight Logo.png";
@@ -17,6 +17,7 @@ import ResearchFabricLogo from "@/assets/ResearchFabric logo 3.png";
 import BrandLogo from "@/assets/logo.png";
 import heroBackground from "../assets/images/digitalfabric-hero-bg.png";
 
+// Vimeo embed URLs. Only the selected player is mounted.
 const showcaseBrands = [
   {
     key: "framework",
@@ -26,8 +27,9 @@ const showcaseBrands = [
     panelBg: "#090D35",
     panelText: "#f7f6f2",
     activeColor: "#004773",
+    progressColor: "#4cc9ff",
     media: DigitalFabricPoster,
-    videoSrc: "https://media.digitalfabric.group/DF_video_faststart.mp4",
+    vimeoSrc: "https://player.vimeo.com/video/1256469005?background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     logoVariant: "framework",
     logoImage: DigitalFabricLogo,
     logoAlt: "DigitalFabric logo",
@@ -45,8 +47,9 @@ const showcaseBrands = [
     panelBg: "#A96700",
     panelText: "#000000",
     activeColor: "#A96700",
+    progressColor: "#A96700",
     media: ImageniePoster,
-    videoSrc: "https://media.digitalfabric.group/Imagenie_video.mp4",
+    vimeoSrc: "https://player.vimeo.com/video/1256514950?h=6d4c12c87c&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     logoVariant: "imagenie",
     logoImage: ImagenieLogo,
     logoAlt: "Imagenie logo",
@@ -64,8 +67,9 @@ const showcaseBrands = [
     panelBg: "#4ec9f3",
     panelText: "#000000",
     activeColor: "#0783A8",
+    progressColor: "#0783A8",
     media: ProsightPoster,
-    videoSrc: "https://media.digitalfabric.group/Prosight_video.mp4",
+    vimeoSrc: "https://player.vimeo.com/video/1256514949?h=7feb97c210&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     logoVariant: "prosight",
     logoImage: ProsightLogo,
     logoAlt: "Prosight logo",
@@ -78,13 +82,14 @@ const showcaseBrands = [
   {
     key: "consulting",
     brandTitle: "DIGITALFABRIC® CONSULTING",
-    brandSubtitle: "Strategic Transformation Consulting",
-    brandDescription: "",
+    brandSubtitle: "",
+    brandDescription: "Strategic Transformation Consulting",
     panelBg: "#092f47",
     panelText: "#ffffff",
     activeColor: "#092F47",
+    progressColor: "#092F47",
     media: ConsultingPoster,
-    videoSrc: "https://media.digitalfabric.group/DIGITALFABRIC_CONSULTING.mp4",
+    vimeoSrc: "https://player.vimeo.com/video/1256514947?h=2f2c4a814d&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     logoVariant: "consulting",
     logoImage: DigitalFabricWhite,
     logoAlt: "DigitalFabric Consulting logo",
@@ -97,13 +102,14 @@ const showcaseBrands = [
   {
     key: "research",
     brandTitle: "RESEARCHFABRIC™",
-    brandSubtitle: "Micro-Market Reports",
-    brandDescription: "",
+    brandSubtitle: "",
+    brandDescription: "Micro-Market Reports",
     panelBg: "#5ae0bb",
     panelText: "#000000",
     activeColor: "#087C64",
+    progressColor: "#087C64",
     media: ResearchPoster,
-    videoSrc: "https://media.digitalfabric.group/Researchfabric.mp4",
+    vimeoSrc: "https://player.vimeo.com/video/1256515078?h=eb12ec9dd7&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
     logoVariant: "research",
     logoImage: ResearchFabricLogo,
     logoAlt: "Research Fabric logo",
@@ -113,32 +119,162 @@ const showcaseBrands = [
       "A structured research-driven framework that enables organizations to assess, design, and implement scalable digital transformation strategies.",
     websiteUrl: "https://researchfabric.com/",
   },
-];
+] as const;
 
 const MOBILE_VIDEO_H = "320px";
 
 export default function VideoSection() {
-  const [activeKey, setActiveKey] = useState(showcaseBrands[0].key);
+  const [activeKey, setActiveKey] = useState<string>(showcaseBrands[0].key);
   const [isLightTheme, setIsLightTheme] = useState(false);
   const [playingVideoKey, setPlayingVideoKey] = useState<string | null>(null);
-  // Show the poster again immediately whenever a different company is selected.
+  const [videoErrorKey, setVideoErrorKey] = useState<string | null>(null);
+  const [shouldLoadPlayer, setShouldLoadPlayer] = useState(false);
+  const [isPlayerVisible, setIsPlayerVisible] = useState(false);
+
+  const videoContainerRef = useRef<HTMLDivElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const playerRef = useRef<Player | null>(null);
+  const isPlayerVisibleRef = useRef(false);
+
+  const active =
+    showcaseBrands.find((brand) => brand.key === activeKey) ?? showcaseBrands[0];
+
+  // Reset the poster and player error whenever a different company is selected.
   useEffect(() => {
     setPlayingVideoKey(null);
+    setVideoErrorKey(null);
   }, [activeKey]);
 
-  // Switch the shared company selector from its navy appearance to white on scroll.
+  // Preconnect to Vimeo so the browser can establish connections before the iframe loads.
   useEffect(() => {
-    const updateTheme = () => {
-      setIsLightTheme(window.scrollY > 32);
+    const origins = [
+      "https://player.vimeo.com",
+      "https://i.vimeocdn.com",
+      "https://f.vimeocdn.com",
+    ];
+
+    origins.forEach((origin) => {
+      const existing = document.head.querySelector(
+        `link[rel="preconnect"][href="${origin}"]`
+      );
+
+      if (existing) return;
+
+      const link = document.createElement("link");
+      link.rel = "preconnect";
+      link.href = origin;
+      link.crossOrigin = "anonymous";
+      document.head.appendChild(link);
+    });
+  }, []);
+
+  // Mount the selected Vimeo player shortly before the showcase enters the viewport.
+  // The other four Vimeo players are not created or downloaded at the same time.
+  useEffect(() => {
+    const element = videoContainerRef.current;
+    if (!element || shouldLoadPlayer) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setShouldLoadPlayer(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "350px 0px", threshold: 0.01 }
+    );
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [shouldLoadPlayer]);
+
+  // Track visibility so Vimeo playback pauses when the visitor scrolls away.
+  useEffect(() => {
+    const element = videoContainerRef.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = Boolean(entry?.isIntersecting);
+        isPlayerVisibleRef.current = visible;
+        setIsPlayerVisible(visible);
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  // Create one Vimeo Player for the selected company and dispose of its listeners
+  // when the visitor selects another company.
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!shouldLoadPlayer || !iframe) return;
+
+    const player = new Player(iframe);
+    playerRef.current = player;
+
+    const handlePlaying = () => {
+      setPlayingVideoKey(active.key);
+      setVideoErrorKey(null);
     };
+
+    const handleError = (error: unknown) => {
+      setPlayingVideoKey(null);
+      setVideoErrorKey(active.key);
+      console.error(`Vimeo playback failed for ${active.brandTitle}:`, error);
+    };
+
+    player.on("playing", handlePlaying);
+    player.on("error", handleError);
+
+    player.ready()
+      .then(async () => {
+        if (isPlayerVisibleRef.current) {
+          await player.play();
+        } else {
+          await player.pause();
+        }
+      })
+      .catch(handleError);
+
+    return () => {
+      player.off("playing", handlePlaying);
+      player.off("error", handleError);
+
+      // Stop the old player when switching companies or unmounting this component.
+      void player.pause().catch(() => undefined);
+
+      if (playerRef.current === player) {
+        playerRef.current = null;
+      }
+    };
+  }, [activeKey, active.key, active.brandTitle, shouldLoadPlayer]);
+
+  // Resume/pause the current player as its showcase moves into or out of view.
+  useEffect(() => {
+    const player = playerRef.current;
+    if (!player || !shouldLoadPlayer) return;
+
+    if (isPlayerVisible) {
+      player.play().catch((error: unknown) => {
+        // The browser or Vimeo may block autoplay; the poster remains clickable.
+        console.info(`Autoplay was not started for ${active.brandTitle}.`, error);
+      });
+    } else {
+      player.pause().catch(() => undefined);
+    }
+  }, [isPlayerVisible, activeKey, active.brandTitle, shouldLoadPlayer]);
+
+  // Switch the shared company selector from navy to white on normal page scroll.
+  useEffect(() => {
+    const updateTheme = () => setIsLightTheme(window.scrollY > 32);
 
     updateTheme();
     window.addEventListener("scroll", updateTheme, { passive: true });
     return () => window.removeEventListener("scroll", updateTheme);
   }, []);
-
-  const active =
-    showcaseBrands.find((brand) => brand.key === activeKey) ?? showcaseBrands[0];
 
   const tabTheme = isLightTheme
     ? {
@@ -156,13 +292,39 @@ export default function VideoSection() {
         inactiveProgress: "rgba(255,255,255,0.36)",
       };
 
+  const handlePosterClick = async () => {
+    setVideoErrorKey(null);
+
+    // If the visitor clicks before the viewport observer mounts the iframe,
+    // mount it now and allow the player-ready handler to start playback.
+    if (!shouldLoadPlayer) {
+      isPlayerVisibleRef.current = true;
+      setIsPlayerVisible(true);
+      setShouldLoadPlayer(true);
+      return;
+    }
+
+    const player = playerRef.current;
+    if (!player) {
+      isPlayerVisibleRef.current = true;
+      setIsPlayerVisible(true);
+      return;
+    }
+
+    try {
+      await player.play();
+    } catch (error) {
+      console.error(`Unable to start ${active.brandTitle} Vimeo video.`, error);
+      setVideoErrorKey(active.key);
+    }
+  };
+
   return (
     <section
       aria-label="DigitalFabric company selector and showcase"
       className="w-full"
     >
-      {/* Size the desktop showcase to the available viewport height.
-          The selector row remains above it; mobile keeps natural content height. */}
+      {/* Keep the existing viewport-responsive showcase dimensions. */}
       <style>{`
         @media (min-width: 1024px) {
           .video-showcase-viewport {
@@ -178,7 +340,8 @@ export default function VideoSection() {
           }
         }
       `}</style>
-      {/* One shared set of five company options. */}
+
+      {/* Five company selectors */}
       <div
         className="relative w-full min-h-[255px] sm:min-h-[205px] lg:min-h-[165px]"
         style={{
@@ -191,21 +354,16 @@ export default function VideoSection() {
         <div className="mx-auto flex min-h-[inherit] w-full max-w-[2200px] flex-col justify-center px-[clamp(1.25rem,5vw,7rem)] py-5 sm:py-6">
           <p
             className="mb-4 text-[clamp(0.62rem,0.72vw,0.82rem)] font-semibold uppercase tracking-normal"
-            style={{
-              color: isLightTheme ? "#092f47" : "rgba(255,255,255,0.88)",
-            }}
+            style={{ color: isLightTheme ? "#092f47" : "rgba(255,255,255,0.88)" }}
           >
             Our companies and platforms
           </p>
 
-          {/* Five columns share the same progress, title, subtitle and description baselines. */}
           <div className="grid w-full grid-cols-2 items-start gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
             {showcaseBrands.map((brand, index) => {
               const isActive = brand.key === activeKey;
               const activeTextColor = isLightTheme ? brand.activeColor : "#83ddf5";
-              const activeProgressColor = isLightTheme
-                ? brand.activeColor
-                : "#4cc9ff";
+              const activeProgressColor = isLightTheme ? brand.activeColor : "#4cc9ff";
 
               return (
                 <button
@@ -216,11 +374,8 @@ export default function VideoSection() {
                   className={`group flex h-full min-w-0 flex-col items-center justify-start border-0 bg-transparent p-0 text-center ${
                     index > 0 ? "lg:border-l lg:border-current/25 lg:pl-4" : ""
                   }`}
-                  style={{
-                    color: isActive ? activeTextColor : tabTheme.inactiveColor,
-                  }}
+                  style={{ color: isActive ? activeTextColor : tabTheme.inactiveColor }}
                 >
-                  {/* Progress bars align at the top of every column. */}
                   <span
                     aria-hidden="true"
                     className="mb-3 block h-[5px] w-full shrink-0 rounded-full"
@@ -231,12 +386,10 @@ export default function VideoSection() {
                     }}
                   />
 
-                  {/* Fixed title height keeps all subtitles aligned, including wrapped titles. */}
                   <span className="flex h-[2.5em] w-full items-start justify-center break-words font-serif text-[clamp(1.12rem,1.05vw,1.35rem)] font-bold leading-[1.18] tracking-normal">
                     {brand.brandTitle}
                   </span>
 
-                  {/* Reserve a subtitle line even when a company has no subtitle. */}
                   <span className="flex min-h-[2.4em] w-full items-start justify-center font-serif text-[clamp(0.85rem,0.8vw,0.95rem)] font-bold uppercase leading-[1.2] tracking-normal">
                     {brand.brandSubtitle || "\u00A0"}
                   </span>
@@ -259,13 +412,13 @@ export default function VideoSection() {
         </div>
       </div>
 
-      {/* White showcase area. No top gradient, shadow, or reveal animation. */}
+      {/* White company showcase */}
       <div className="w-full bg-white px-[12px] pb-6 pt-[clamp(12px,2vw,12px)] text-black sm:px-[36px] md:px-[60px] lg:px-[60px]">
         <div
           className="video-showcase-viewport mx-auto flex w-full max-w-[1800px] flex-col overflow-hidden rounded-2xl bg-black/10 lg:grid"
           style={{ gridTemplateColumns: "1fr 1fr" }}
         >
-          {/* LEFT INFORMATION PANEL */}
+          {/* Left information panel */}
           <div
             className="video-showcase-panel flex flex-col items-center justify-between overflow-hidden text-center lg:min-h-0"
             style={{
@@ -276,7 +429,6 @@ export default function VideoSection() {
               width: "auto",
             }}
           >
-            {/* COMPANY LOGO */}
             <div
               className="flex w-full flex-col items-center justify-center bg-transparent"
               style={{ minHeight: "clamp(80px,12vw,140px)" }}
@@ -299,17 +451,13 @@ export default function VideoSection() {
               {active.logoVariant === "prosight" && active.brandSubtitle ? (
                 <span
                   className="mt-[10px] inline-block max-w-full rounded-full px-[14px] py-[4px] text-center text-[0.72rem] font-bold leading-tight tracking-normal"
-                  style={{
-                    background: "rgba(255,255,255,0.92)",
-                    color: "#3f5d8d",
-                  }}
+                  style={{ background: "rgba(255,255,255,0.92)", color: "#3f5d8d" }}
                 >
                   {active.brandSubtitle}
                 </span>
               ) : null}
             </div>
 
-            {/* HEADING */}
             <h3
               className={`mx-auto mb-0 w-full text-center font-serif leading-[1.2] ${
                 active.key === "framework"
@@ -325,7 +473,6 @@ export default function VideoSection() {
               {active.heading}
             </h3>
 
-            {/* DESCRIPTION */}
             <p
               className={`mx-auto max-w-[420px] text-center font-serif leading-[1.6] ${
                 active.key === "framework"
@@ -343,12 +490,8 @@ export default function VideoSection() {
               {active.description}
             </p>
 
-            {/* LEARN MORE */}
             <div className="flex w-full flex-col items-center">
-              <div
-                className="mb-6 h-px w-16"
-                style={{ backgroundColor: `${active.panelText}44` }}
-              />
+              <div className="mb-6 h-px w-16" style={{ backgroundColor: `${active.panelText}44` }} />
               <a
                 href={active.websiteUrl}
                 target="_blank"
@@ -356,65 +499,47 @@ export default function VideoSection() {
                 className="group/btn inline-flex cursor-pointer items-center justify-center gap-2"
                 style={{ color: active.panelText }}
               >
-                <span className="font-serif text-[0.95rem] font-bold uppercase">
-                  Learn More
-                </span>
+                <span className="font-serif text-[0.95rem] font-bold uppercase">Learn More</span>
                 <svg
                   viewBox="0 0 24 24"
                   className="h-4 w-4 fill-current transition-transform duration-300 group-hover/btn:translate-x-1.5"
                   aria-hidden="true"
                 >
-                  <path d="M11.293 4.707a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L16.586 12l-5.293-5.293a1 1 0 010-1.414z" />
+                  <path d="M11.293 4.707a1 1 0 011.414 0l6 6a1 1 0 010 1.414L12.414 17.4A1 1 0 0111 16l5.586-5.293L11.293 5.414a1 1 0 010-1.414z" />
                 </svg>
               </a>
             </div>
           </div>
 
-          {/* RIGHT MP4 VIDEO — STREAMED FROM media.digitalfabric.group */}
+          {/* Right-side Vimeo player. Only the active company's iframe is mounted. */}
           <div
-            key={active.key}
+            ref={videoContainerRef}
             aria-label={`${active.brandTitle} featured video`}
             className="video-showcase-media relative overflow-hidden bg-black"
             style={{ backgroundColor: "#000", minHeight: MOBILE_VIDEO_H }}
           >
-            {/*
-              The selected local MP4 loads behind its PNG poster.
-              The poster is removed only after the browser confirms playback.
-            */}
-            <video
-              key={active.key}
-              src={active.videoSrc}
-              poster={active.media}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              className="absolute inset-0 z-10 h-full w-full object-cover"
-              onPlaying={() => setPlayingVideoKey(active.key)}
-              onError={(event) => {
-                const mediaError = event.currentTarget.error;
-                console.error(
-                  `Unable to play ${active.brandTitle}: ${active.videoSrc}`,
-                  mediaError?.code,
-                  mediaError?.message
-                );
-                setPlayingVideoKey(null);
-              }}
-            />
+            {shouldLoadPlayer ? (
+              <iframe
+                key={active.key}
+                ref={iframeRef}
+                src={active.vimeoSrc}
+                title={`${active.brandTitle} video`}
+                className={`absolute inset-0 z-10 h-full w-full border-0 transition-opacity duration-300 ${
+                  playingVideoKey === active.key ? "opacity-100" : "opacity-0"
+                }`}
+                allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                loading="eager"
+                allowFullScreen
+              />
+            ) : null}
 
             {playingVideoKey !== active.key ? (
               <button
                 type="button"
                 aria-label={`Play ${active.brandTitle} video`}
                 className="absolute inset-0 z-20 cursor-pointer border-0 bg-black p-0"
-                onClick={(event) => {
-                  const video = event.currentTarget.parentElement?.querySelector("video");
-                  if (!video) return;
-                  // Reload first if the earlier request failed.
-                  if (video.error) video.load();
-                  video.play().catch((error) => console.error("Video play failed", error));
-                }}
+                onClick={handlePosterClick}
               >
                 <img
                   src={active.media}
@@ -422,13 +547,12 @@ export default function VideoSection() {
                   aria-hidden="true"
                   className="absolute inset-0 h-full w-full object-cover"
                 />
-                <span className="absolute inset-0 bg-black/10" />
-                <span
-                  aria-hidden="true"
-                  className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-2xl text-white"
-                >
-                  ▶
-                </span>
+
+                {videoErrorKey === active.key ? (
+                  <span className="absolute bottom-4 left-4 right-4 rounded bg-black/75 px-3 py-2 text-center text-sm text-white">
+                    Video could not be loaded. Press play to retry.
+                  </span>
+                ) : null}
               </button>
             ) : null}
           </div>
