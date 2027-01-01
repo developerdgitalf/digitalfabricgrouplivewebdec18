@@ -392,8 +392,15 @@ export default function VideoSection() {
               preload="auto"
               className="absolute inset-0 z-10 h-full w-full object-cover"
               onPlaying={() => setPlayingVideoKey(active.key)}
-              onWaiting={() => setPlayingVideoKey(null)}
-              onError={() => setPlayingVideoKey(null)}
+              onError={(event) => {
+                const mediaError = event.currentTarget.error;
+                console.error(
+                  `Unable to play ${active.brandTitle}: ${active.videoSrc}`,
+                  mediaError?.code,
+                  mediaError?.message
+                );
+                setPlayingVideoKey(null);
+              }}
             />
 
             {playingVideoKey !== active.key ? (
