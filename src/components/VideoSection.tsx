@@ -237,7 +237,7 @@ export default function VideoSection() {
                   </span>
 
                   {/* Reserve a subtitle line even when a company has no subtitle. */}
-                  <span className="flex h-[1.3em] w-full items-start justify-center font-serif text-[clamp(0.85rem,0.8vw,0.95rem)] font-bold uppercase leading-[1.2] tracking-normal">
+                  <span className="flex min-h-[2.4em] w-full items-start justify-center font-serif text-[clamp(0.85rem,0.8vw,0.95rem)] font-bold uppercase leading-[1.2] tracking-normal">
                     {brand.brandSubtitle || "\u00A0"}
                   </span>
 
@@ -404,15 +404,32 @@ export default function VideoSection() {
             />
 
             {playingVideoKey !== active.key ? (
-              <div className="pointer-events-none absolute inset-0 z-20 bg-black">
+              <button
+                type="button"
+                aria-label={`Play ${active.brandTitle} video`}
+                className="absolute inset-0 z-20 cursor-pointer border-0 bg-black p-0"
+                onClick={(event) => {
+                  const video = event.currentTarget.parentElement?.querySelector("video");
+                  if (!video) return;
+                  // Reload first if the earlier request failed.
+                  if (video.error) video.load();
+                  video.play().catch((error) => console.error("Video play failed", error));
+                }}
+              >
                 <img
                   src={active.media}
                   alt={`${active.brandTitle} video preview`}
                   aria-hidden="true"
                   className="absolute inset-0 h-full w-full object-cover"
                 />
-                <div className="absolute inset-0 bg-black/10" />
-              </div>
+                <span className="absolute inset-0 bg-black/10" />
+                <span
+                  aria-hidden="true"
+                  className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-2xl text-white"
+                >
+                  ▶
+                </span>
+              </button>
             ) : null}
           </div>
         </div>
