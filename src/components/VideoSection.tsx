@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 // COMPANY VIDEO POSTER IMAGES (PNG)
 import DigitalFabricPoster from "@/assets/videos/DF-video-img.png";
@@ -6,6 +6,8 @@ import ImageniePoster from "@/assets/videos/Imagenie_video-img.png";
 import ProsightPoster from "@/assets/videos/Prosight_video-img.png";
 import ConsultingPoster from "@/assets/videos/DIGITALFABRIC_CONSULTING-img.png";
 import ResearchPoster from "@/assets/videos/Researchfabric-img.png";
+
+// COMPANY VIDEOS HOSTED ON media.digitalfabric.group
 
 import DigitalFabricLogo from "@/assets/Digital_Fabric_logo-removebg.png";
 import ImagenieLogo from "@/assets/Imageine logo.png";
@@ -25,8 +27,7 @@ const showcaseBrands = [
     panelText: "#f7f6f2",
     activeColor: "#004773",
     media: DigitalFabricPoster,
-    vimeoSrc:
-      "https://player.vimeo.com/video/1256469005?background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
+    videoSrc: "https://media.digitalfabric.group/DF_video_faststart.mp4",
     logoVariant: "framework",
     logoImage: DigitalFabricLogo,
     logoAlt: "DigitalFabric logo",
@@ -45,8 +46,7 @@ const showcaseBrands = [
     panelText: "#000000",
     activeColor: "#A96700",
     media: ImageniePoster,
-    vimeoSrc:
-      "https://player.vimeo.com/video/1256514950?h=6d4c12c87c&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
+    videoSrc: "https://media.digitalfabric.group/Imagenie_video.mp4",
     logoVariant: "imagenie",
     logoImage: ImagenieLogo,
     logoAlt: "Imagenie logo",
@@ -65,8 +65,7 @@ const showcaseBrands = [
     panelText: "#000000",
     activeColor: "#0783A8",
     media: ProsightPoster,
-    vimeoSrc:
-      "https://player.vimeo.com/video/1256514949?h=7feb97c210&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
+    videoSrc: "https://media.digitalfabric.group/Prosight_video.mp4",
     logoVariant: "prosight",
     logoImage: ProsightLogo,
     logoAlt: "Prosight logo",
@@ -85,8 +84,7 @@ const showcaseBrands = [
     panelText: "#ffffff",
     activeColor: "#092F47",
     media: ConsultingPoster,
-    vimeoSrc:
-      "https://player.vimeo.com/video/1256514947?h=2f2c4a814d&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
+    videoSrc: "https://media.digitalfabric.group/DIGITALFABRIC_CONSULTING.mp4",
     logoVariant: "consulting",
     logoImage: DigitalFabricWhite,
     logoAlt: "DigitalFabric Consulting logo",
@@ -105,8 +103,7 @@ const showcaseBrands = [
     panelText: "#000000",
     activeColor: "#087C64",
     media: ResearchPoster,
-    vimeoSrc:
-      "https://player.vimeo.com/video/1256515078?h=eb12ec9dd7&background=1&autoplay=1&muted=1&loop=1&autopause=0&controls=0",
+    videoSrc: "https://media.digitalfabric.group/Researchfabric.mp4",
     logoVariant: "research",
     logoImage: ResearchFabricLogo,
     logoAlt: "Research Fabric logo",
@@ -124,60 +121,6 @@ export default function VideoSection() {
   const [activeKey, setActiveKey] = useState(showcaseBrands[0].key);
   const [isLightTheme, setIsLightTheme] = useState(false);
   const [playingVideoKey, setPlayingVideoKey] = useState<string | null>(null);
-  const videoFrameRef = useRef<HTMLIFrameElement | null>(null);
-  const activeKeyRef = useRef(activeKey);
-  activeKeyRef.current = activeKey;
-
-  // Prepare Vimeo connections as soon as this component mounts.
-  useEffect(() => {
-    const vimeoOrigins = [
-      "https://player.vimeo.com",
-      "https://i.vimeocdn.com",
-      "https://f.vimeocdn.com",
-    ];
-
-    vimeoOrigins.forEach((origin) => {
-      const existing = document.head.querySelector(
-        `link[rel="preconnect"][href="${origin}"]`
-      );
-
-      if (existing) return;
-
-      const link = document.createElement("link");
-      link.rel = "preconnect";
-      link.href = origin;
-      link.crossOrigin = "anonymous";
-      document.head.appendChild(link);
-    });
-  }, []);
-
-  // Listen for Vimeo's first playback frame before removing the poster image.
-  useEffect(() => {
-    const handleVimeoMessage = (event: MessageEvent) => {
-      if (event.origin !== "https://player.vimeo.com") return;
-      if (event.source !== videoFrameRef.current?.contentWindow) return;
-
-      let message: unknown = event.data;
-      if (typeof message === "string") {
-        try {
-          message = JSON.parse(message) as unknown;
-        } catch {
-          return;
-        }
-      }
-
-      if (!message || typeof message !== "object") return;
-      const eventName = (message as { event?: unknown }).event;
-
-      if (eventName === "playing" || eventName === "timeupdate") {
-        setPlayingVideoKey(activeKeyRef.current);
-      }
-    };
-
-    window.addEventListener("message", handleVimeoMessage);
-    return () => window.removeEventListener("message", handleVimeoMessage);
-  }, []);
-
   // Show the poster again immediately whenever a different company is selected.
   useEffect(() => {
     setPlayingVideoKey(null);
@@ -196,13 +139,6 @@ export default function VideoSection() {
 
   const active =
     showcaseBrands.find((brand) => brand.key === activeKey) ?? showcaseBrands[0];
-
-  const activeVimeoSrc = (() => {
-    const url = new URL(active.vimeoSrc);
-    url.searchParams.set("api", "1");
-    url.searchParams.set("player_id", `digitalfabric-${active.key}`);
-    return url.toString();
-  })();
 
   const tabTheme = isLightTheme
     ? {
@@ -434,37 +370,30 @@ export default function VideoSection() {
             </div>
           </div>
 
-          {/* RIGHT VIMEO VIDEO */}
+          {/* RIGHT MP4 VIDEO — STREAMED FROM media.digitalfabric.group */}
           <div
             key={active.key}
             aria-label={`${active.brandTitle} featured video`}
             className="video-showcase-media relative overflow-hidden bg-black"
             style={{ backgroundColor: "#000", minHeight: MOBILE_VIDEO_H }}
           >
-            {/* Vimeo starts loading immediately; the company image covers the player until playback begins. */}
-            <iframe
-              key={activeVimeoSrc}
-              ref={videoFrameRef}
-              src={activeVimeoSrc}
-              title={`${active.brandTitle} video`}
-              className="absolute inset-0 z-10 h-full w-full border-0"
-              allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              loading="eager"
-              onLoad={(event) => {
-                const playerWindow = event.currentTarget.contentWindow;
-                if (!playerWindow) return;
-
-                // Subscribe to playback events. The poster stays visible until
-                // Vimeo confirms that the video has actually started rendering.
-                ["playing", "timeupdate"].forEach((eventName) => {
-                  playerWindow.postMessage(
-                    JSON.stringify({ method: "addEventListener", value: eventName }),
-                    "https://player.vimeo.com"
-                  );
-                });
-              }}
-              allowFullScreen
+            {/*
+              The selected local MP4 loads behind its PNG poster.
+              The poster is removed only after the browser confirms playback.
+            */}
+            <video
+              key={active.key}
+              src={active.videoSrc}
+              poster={active.media}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              className="absolute inset-0 z-10 h-full w-full object-cover"
+              onPlaying={() => setPlayingVideoKey(active.key)}
+              onWaiting={() => setPlayingVideoKey(null)}
+              onError={() => setPlayingVideoKey(null)}
             />
 
             {playingVideoKey !== active.key ? (
